@@ -7,6 +7,7 @@ import { WrongPasswordError } from "@/lib/crypto";
 import { useDataset } from "@/lib/client/data";
 import { fetchMeta, forgetPassword, LockedError, loadSnapshot, storePassword } from "@/lib/client/static-data";
 import { STATIC_MODE } from "@/lib/runtime";
+import { COPYRIGHT_NOTICE } from "@/lib/brand";
 import { Button, Card, Tip } from "@/components/ui/primitives";
 
 /**
@@ -55,7 +56,7 @@ function LockScreen({ savedPasswordRejected }: { savedPasswordRejected: boolean 
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-bg p-4">
       <Card className="w-full max-w-sm p-6">
         <div className="mb-5 flex items-center gap-2.5">
           <span className="flex size-9 items-center justify-center rounded-xl bg-navy text-white">
@@ -102,6 +103,7 @@ function LockScreen({ savedPasswordRejected }: { savedPasswordRejected: boolean 
           </Button>
         </form>
       </Card>
+      <p className="text-xs text-muted">{COPYRIGHT_NOTICE}</p>
     </main>
   );
 }

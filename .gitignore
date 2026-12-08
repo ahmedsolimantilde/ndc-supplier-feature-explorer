@@ -20,6 +20,9 @@
 # encrypted snapshot written by `npm run export:data` (published only via GitHub Pages)
 /public/data/
 
+# Excel reports written by `npm run report` (contain workbook data)
+/exports/
+
 # production
 /build
 

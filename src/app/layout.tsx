@@ -5,6 +5,7 @@ import { Providers } from "@/lib/client/providers";
 import { AppShell } from "@/components/shell/app-shell";
 import { PageSkeleton } from "@/components/shell/data-gate";
 import { PasswordGate } from "@/components/shell/password-gate";
+import { AUTHOR } from "@/lib/brand";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   title: { default: "NDC Supplier Feature Coverage Explorer", template: "%s · NDC Coverage Explorer" },
   description: "Internal, read-only explorer of supplier capabilities and NDC implementation status.",
   robots: { index: false, follow: false },
+  authors: [{ name: AUTHOR }],
+  creator: AUTHOR,
 };
 
 export const viewport: Viewport = {

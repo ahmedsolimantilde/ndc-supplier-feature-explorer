@@ -133,6 +133,43 @@ test.describe("comparison, gaps and sync pages", () => {
   });
 });
 
+test.describe("excel export", () => {
+  async function downloadFrom(page: Page, card: string) {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId(card).getByRole("button", { name: "Download Excel" }).click()]);
+    const bytes = readFileSync((await download.path())!);
+    expect(bytes.subarray(0, 2).toString("latin1"), "an .xlsx file is a ZIP").toBe("PK");
+    expect(bytes.length).toBeGreaterThan(2000);
+    return download.suggestedFilename();
+  }
+
+  test("downloads items to update, all data and statistics for all suppliers", async ({ page }) => {
+    await page.goto("/export");
+    await expect(page.getByRole("heading", { name: "Reports & Excel export" })).toBeVisible();
+    await expect(page.getByTestId("report-items")).toContainText("26 items across 4 suppliers");
+    expect(await downloadFrom(page, "report-items")).toMatch(/^ndc-items-to-update-all-suppliers-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(await downloadFrom(page, "report-all")).toMatch(/^ndc-all-data-all-suppliers-/);
+    expect(await downloadFrom(page, "report-stats")).toMatch(/^ndc-statistics-all-suppliers-/);
+    await expect(page.getByRole("status").filter({ hasText: "Downloaded" })).toBeVisible();
+    expect(await seriousA11yViolations(page)).toEqual([]);
+  });
+
+  test("exports a chosen supplier from its page, and a multi-supplier selection", async ({ page }) => {
+    await page.goto("/suppliers/auroraair");
+    await page.getByRole("link", { name: "Excel", exact: true }).click();
+    await expect(page).toHaveURL(/\/export\?s=auroraair/);
+    await expect(page.getByTestId("export-selection")).toHaveText("AuroraAir");
+    expect(await downloadFrom(page, "report-stats")).toMatch(/^ndc-statistics-auroraair-/);
+    await page.goto("/export?s=auroraair|cirrusv2");
+    await expect(page.getByTestId("export-selection")).toHaveText("AuroraAir, Cirrus V2");
+    expect(await downloadFrom(page, "report-items")).toMatch(/^ndc-items-to-update-2-suppliers-/);
+  });
+
+  test("shows the copyright notice", async ({ page }) => {
+    await page.goto("/export");
+    await expect(page.getByRole("contentinfo")).toHaveText("© 2026 Ahmed Soliman. All rights reserved.");
+  });
+});
+
 test.describe("real-time updates", () => {
   test("a change in the source workbook appears without reloading", async ({ page }) => {
     test.setTimeout(90_000);

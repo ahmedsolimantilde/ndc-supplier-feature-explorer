@@ -3,7 +3,7 @@
 import * as RTooltip from "@radix-ui/react-tooltip";
 import * as RPopover from "@radix-ui/react-popover";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------- Button */
@@ -112,6 +112,18 @@ export function MultiSelect<T extends string>({
   className?: string;
 }) {
   const active = value.length > 0;
+  // The value usually lives in the URL, which updates asynchronously. Track the latest selection here so
+  // quick successive clicks add up instead of each one starting from the same stale value.
+  const latest = useRef(value);
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
+  const toggle = (v: T) => {
+    const cur = latest.current;
+    const next = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];
+    latest.current = next;
+    onChange(next);
+  };
   return (
     <Popover
       className="w-64"
@@ -137,7 +149,7 @@ export function MultiSelect<T extends string>({
               key={o.value}
               role="menuitemcheckbox"
               aria-checked={on}
-              onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
+              onClick={() => toggle(o.value)}
               className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2"
             >
               <span className={cn("flex size-4 items-center justify-center rounded border", on ? "border-primary bg-primary text-primary-fg" : "border-border-strong")}>
@@ -151,7 +163,12 @@ export function MultiSelect<T extends string>({
         })}
       </div>
       {active && (
-        <button onClick={() => onChange([])} className="mt-1 w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted hover:bg-surface-2">
+        <button
+          onClick={() => {
+            latest.current = [];
+            onChange([]);
+          }}
+          className="mt-1 w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted hover:bg-surface-2">
           Clear selection
         </button>
       )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { Boxes, CircleCheck, CircleX, ExternalLink, Expand, GitCompareArrows, Shrink, StickyNote, Workflow } from "lucide-react";
+import { Boxes, CircleCheck, CircleX, ExternalLink, Expand, FileSpreadsheet, GitCompareArrows, Shrink, StickyNote, Workflow } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Model } from "@/lib/client/data";
 import { useUrlFilter } from "@/lib/client/url-state";
@@ -99,6 +99,9 @@ function SupplierContent({ model, id }: { model: Model; id: string }) {
             </a>
             <Link href={`/compare?s=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm shadow-card hover:bg-surface-2">
               <GitCompareArrows className="size-4" aria-hidden /> Compare
+            </Link>
+            <Link href={`/export?s=${encodeURIComponent(id)}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm shadow-card hover:bg-surface-2">
+              <FileSpreadsheet className="size-4" aria-hidden /> Excel
             </Link>
             <Link href={`/graph?focus=${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-fg shadow-card hover:opacity-90">
               <Workflow className="size-4" aria-hidden /> Graph

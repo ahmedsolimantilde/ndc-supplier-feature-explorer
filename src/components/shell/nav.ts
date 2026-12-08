@@ -1,4 +1,4 @@
-import { Activity, GitCompareArrows, LayoutDashboard, ListTree, Table2, TriangleAlert, Workflow, type LucideIcon } from "lucide-react";
+import { Activity, FileSpreadsheet, GitCompareArrows, LayoutDashboard, ListTree, Table2, TriangleAlert, Workflow, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -14,5 +14,6 @@ export const NAV: NavItem[] = [
   { href: "/features", label: "Feature Coverage", icon: Table2, description: "Each feature across all suppliers" },
   { href: "/compare", label: "Supplier Comparison", icon: GitCompareArrows, description: "Side-by-side capability matrix" },
   { href: "/gaps", label: "Gap Analysis", icon: TriangleAlert, description: "Gaps, verification and review flags" },
+  { href: "/export", label: "Excel Export", icon: FileSpreadsheet, description: "Download data, items to update and statistics" },
   { href: "/sync", label: "Data Synchronization", icon: Activity, description: "Sync health and reconciliation" },
 ];

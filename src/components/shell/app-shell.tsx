@@ -13,6 +13,7 @@ import { NAV } from "./nav";
 import { FreshnessBanner, RefreshButton, SyncIndicator } from "./sync-indicator";
 import { CommandPalette } from "./command-palette";
 import { LockButton } from "./password-gate";
+import { COPYRIGHT_NOTICE } from "@/lib/brand";
 import { FeatureInspector } from "./inspector";
 import { supplierHref, supplierIdFromLocation } from "@/lib/runtime";
 
@@ -280,6 +281,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <main id="main" className={cn("w-full flex-1", fullBleed ? "" : "mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8")}>
             {children}
           </main>
+          <footer className="border-t border-border px-4 py-4 text-center text-xs text-muted sm:px-6 lg:px-8">{COPYRIGHT_NOTICE}</footer>
         </div>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

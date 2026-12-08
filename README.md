@@ -20,12 +20,14 @@ It runs in two ways:
 - [Configuration](#configuration)
 - [Connecting to the workbook](#connecting-to-the-workbook)
 - [How the workbook is interpreted](#how-the-workbook-is-interpreted)
+- [Excel export](#excel-export)
 - [Synchronisation](#synchronisation)
 - [Security](#security)
 - [Testing](#testing)
 - [Deployment](#deployment) (Docker, Node, GitHub Pages)
 - [Project structure](#project-structure)
 - [Architecture](docs/architecture.md)
+- [Copyright](#copyright)
 
 ## Pages
 
@@ -130,6 +132,23 @@ Check the parser against the live workbook at any time (read-only):
 ```bash
 npm run verify:live   # reads .env.local, exits 1 if any workbook number disagrees with the rows
 ```
+
+## Excel export
+
+The **Excel Export** page (`/export`, also linked as **Excel** on each supplier page) creates `.xlsx`
+files in the browser from the data on the site, for all suppliers, one supplier or any selection:
+
+| Report | Contents |
+| --- | --- |
+| Items to update | One sheet per supplier listing checks whose supplier support or NDC status is Unknown or blank, or whose Review says Needs verification (optionally also Inferred support). Yellow columns to fill in, with dropdowns of the workbook's own values, and a Summary sheet. |
+| All data | Every check with all columns exactly as written, a Suppliers sheet, the workbook Overview (all suppliers), and optionally one sheet per supplier. |
+| Statistics | Summary (official Overview figures checked, or the selection compared with all suppliers), by supplier with coverage rank, by category, coverage and items-to-update matrices, support vs NDC status, feature coverage, review flags, rankings (2+ suppliers) and definitions. |
+
+Figures are values computed at export time with the same rules as the site (no formulas), and each
+is labelled as a workbook rule or a derived figure. The writer (`src/lib/export/`) has no
+dependencies and writes every text value as text, so cell contents can never run as formulas.
+`npm run report -- <items-to-update|all-data|statistics|all> [--suppliers id1,id2]` writes the same
+files locally into `exports/` (gitignored).
 
 ## Synchronisation
 
@@ -263,3 +282,8 @@ docs/architecture.md   Architecture and data-flow diagrams
 
 Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, React Flow, Recharts,
 TanStack Query, Zod, Radix UI, cmdk and lucide icons.
+
+## Copyright
+
+Copyright © 2026 Ahmed Soliman. All rights reserved. See [LICENSE](LICENSE). The notice is shown in
+the site footer, on the password screen and in every exported Excel file.
