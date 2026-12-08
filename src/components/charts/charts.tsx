@@ -23,6 +23,7 @@ import { summarize } from "@/lib/domain/metrics";
 import type { NdcKind, SupportKind } from "@/lib/domain/schema";
 import { NDC_COLOR, SUPPORT_COLOR, Legend } from "@/components/status/status";
 import { Segmented, Tip } from "@/components/ui/primitives";
+import { supplierHref } from "@/lib/runtime";
 
 const axisTick = { fill: "var(--muted)", fontSize: 11 };
 
@@ -180,7 +181,7 @@ export function SupplierStackedBars({ model }: { model: Model }) {
                   radius={i === keys.length - 1 ? [0, 4, 4, 0] : 0}
                   className="cursor-pointer"
                   isAnimationActive={false}
-                  onClick={(d: { payload?: { id?: string } }) => d?.payload?.id && router.push(`/suppliers/${d.payload.id}`)}
+                  onClick={(d: { payload?: { id?: string } }) => d?.payload?.id && router.push(supplierHref(d.payload.id))}
                 />
               ))}
             </BarChart>
@@ -342,7 +343,7 @@ export function SupportedVsImplemented({ model }: { model: Model }) {
             isAnimationActive={false}
             onClick={(d: { payload?: { id?: string }; id?: string }) => {
               const id = d?.payload?.id ?? d?.id;
-              if (id) router.push(`/suppliers/${id}`);
+              if (id) router.push(supplierHref(id));
             }}
           />
         </ScatterChart>
@@ -416,7 +417,7 @@ export function CoverageHeatmap({ model }: { model: Model }) {
                     <td key={a} className="p-0">
                       <Tip content={`${s.name} · ${a}: ${metric === "implemented" ? c.impl : c.sup}/${c.total} (${Math.round(v * 100)}%)`}>
                         <button
-                          onClick={() => router.push(`/suppliers/${s.id}?area=${encodeURIComponent(a)}`)}
+                          onClick={() => router.push(supplierHref(s.id, `area=${encodeURIComponent(a)}`))}
                           className="h-7 w-full rounded text-[10px] font-medium tabular-nums text-text transition-transform hover:scale-105"
                           style={{ background: `color-mix(in srgb, ${color} ${Math.round(v * 100)}%, var(--surface-3))` }}
                           aria-label={`${s.name}, ${a}: ${Math.round(v * 100)}%`}

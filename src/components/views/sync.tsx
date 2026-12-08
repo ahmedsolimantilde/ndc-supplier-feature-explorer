@@ -9,6 +9,7 @@ import { DataGate } from "@/components/shell/data-gate";
 import { useNow } from "@/components/shell/sync-indicator";
 import { Button, Card, CardHeader, PageHeader, Segmented } from "@/components/ui/primitives";
 import { cn, formatDateTime, formatRelative } from "@/lib/utils";
+import { STATIC_MODE } from "@/lib/runtime";
 
 const STATE_LABEL = { initializing: "Connecting", syncing: "Synchronizing", up_to_date: "Up to date", stale: "Stale data", failed: "Synchronization failed" } as const;
 
@@ -29,10 +30,14 @@ function SyncContent({ model }: { model: Model }) {
       <PageHeader
         eyebrow="Data Synchronization"
         title="Sync health & data accuracy"
-        description="Google Sheets is the single source of truth. The server re-reads it on an interval, keeps the last good copy if a read fails, and reconciles every number written in the workbook against the rows."
+        description={
+          STATIC_MODE
+            ? "Google Sheets is the single source of truth. A scheduled GitHub Action reads it, encrypts the result and publishes it here; this page checks for a newer snapshot every minute. Every number written in the workbook is reconciled against the rows."
+            : "Google Sheets is the single source of truth. The server re-reads it on an interval, keeps the last good copy if a read fails, and reconciles every number written in the workbook against the rows."
+        }
         actions={
           <Button variant="primary" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
-            <RefreshCw className={cn("size-4", refresh.isPending && "animate-spin")} /> Refresh now
+            <RefreshCw className={cn("size-4", refresh.isPending && "animate-spin")} /> {STATIC_MODE ? "Check for update" : "Refresh now"}
           </Button>
         }
       />
@@ -49,12 +54,20 @@ function SyncContent({ model }: { model: Model }) {
           </div>
           <dl className="mt-4 space-y-1.5 text-sm">
             {[
-              ["Last successful sync", st ? `${formatRelative(st.lastSuccessAt, now)} (${formatDateTime(st.lastSuccessAt)})` : "—"],
-              ["Last attempt", st ? formatDateTime(st.lastAttemptAt) : "—"],
-              ["Last data change", st ? formatDateTime(st.lastChangeAt) : "—"],
-              ["Next automatic sync", st?.nextSyncAt ? `in ~${Math.max(0, Math.round((Date.parse(st.nextSyncAt) - now) / 1000))}s` : "—"],
-              ["Interval", st ? `${st.intervalSeconds}s (stale after ${st.staleAfterSeconds}s)` : "—"],
-              ["Consecutive failures", st ? String(st.consecutiveFailures) : "—"],
+              ...(STATIC_MODE
+                ? [
+                    ["Snapshot read from the sheet", st ? `${formatRelative(st.lastSuccessAt, now)} (${formatDateTime(st.lastSuccessAt)})` : "—"],
+                    ["Publishing schedule", st ? `about every ${Math.round(st.intervalSeconds / 60)} min (GitHub may run it late)` : "—"],
+                    ["Shown as stale after", st ? `${Math.round(st.staleAfterSeconds / 60)} min` : "—"],
+                  ]
+                : [
+                    ["Last successful sync", st ? `${formatRelative(st.lastSuccessAt, now)} (${formatDateTime(st.lastSuccessAt)})` : "—"],
+                    ["Last attempt", st ? formatDateTime(st.lastAttemptAt) : "—"],
+                    ["Last data change", st ? formatDateTime(st.lastChangeAt) : "—"],
+                    ["Next automatic sync", st?.nextSyncAt ? `in ~${Math.max(0, Math.round((Date.parse(st.nextSyncAt) - now) / 1000))}s` : "—"],
+                    ["Interval", st ? `${st.intervalSeconds}s (stale after ${st.staleAfterSeconds}s)` : "—"],
+                    ["Consecutive failures", st ? String(st.consecutiveFailures) : "—"],
+                  ]),
               ["Data version", model.ds.version],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3">

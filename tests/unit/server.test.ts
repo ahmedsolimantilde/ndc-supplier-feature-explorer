@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkBasicAuth } from "@/proxy";
+import { checkBasicAuth } from "@/proxy.server";
 import { loadConfig as load } from "@/server/config";
 import { FatalSourceError, HttpError, isRetryable, parseRetryAfter, withRetry } from "@/server/retry";
 import { anchorToA1, rangeStart } from "@/server/sources/api";

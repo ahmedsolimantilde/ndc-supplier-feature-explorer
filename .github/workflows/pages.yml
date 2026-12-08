@@ -1,0 +1,71 @@
+# Publishes the password-protected static site to GitHub Pages.
+#
+# Every run reads the Google Sheet (read-only), encrypts the result with the SITE_PASSWORD secret and
+# deploys it together with the static app. Pages only ever receives encrypted data.
+#
+# Secrets: SITE_PASSWORD, GOOGLE_SHEETS_SPREADSHEET_ID, and optionally GOOGLE_SERVICE_ACCOUNT_JSON
+# (or GOOGLE_API_KEY). Without Google credentials the sheet must be shared "anyone with the link".
+#
+# This repository is public, so its Actions logs are public: the export step prints no workbook
+# content, supplier names, counts or error details.
+name: Publish to GitHub Pages
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # GitHub may start scheduled runs late under load.
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Read sheet, encrypt, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Read the workbook and write the encrypted snapshot
+        run: npm run export:data
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          GOOGLE_SHEETS_SPREADSHEET_ID: ${{ secrets.GOOGLE_SHEETS_SPREADSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          SHEETS_SOURCE: auto
+          SNAPSHOT_INTERVAL_MINUTES: "10"
+      - name: Build the static site
+        run: |
+          echo "Base path: /${GITHUB_REPOSITORY#*/}"
+          NEXT_PUBLIC_BASE_PATH="/${GITHUB_REPOSITORY#*/}" npm run build:static
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

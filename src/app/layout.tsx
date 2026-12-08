@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Providers } from "@/lib/client/providers";
 import { AppShell } from "@/components/shell/app-shell";
 import { PageSkeleton } from "@/components/shell/data-gate";
+import { PasswordGate } from "@/components/shell/password-gate";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             }
           >
-            <AppShell>{children}</AppShell>
+            <PasswordGate>
+              <AppShell>{children}</AppShell>
+            </PasswordGate>
           </Suspense>
         </Providers>
       </body>

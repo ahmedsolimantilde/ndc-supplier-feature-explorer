@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRefresh, useSyncStatus } from "@/lib/client/data";
 import type { SyncStatus } from "@/lib/domain/schema";
 import { cn, formatDateTime, formatRelative } from "@/lib/utils";
+import { STATIC_MODE } from "@/lib/runtime";
 import { Button, Tip } from "@/components/ui/primitives";
 
 const STATE: Record<SyncStatus["state"], { label: string; color: string }> = {
@@ -38,11 +39,15 @@ export function SyncIndicator({ compact = false }: { compact?: boolean }) {
       <div className="font-semibold">{meta.label}</div>
       <div>Last successful sync: {formatRelative(data.lastSuccessAt, now)}</div>
       <div>Source: {data.source}</div>
-      <div>Auto-refresh every {data.intervalSeconds}s</div>
+      <div>
+        {STATIC_MODE
+          ? `Snapshot published about every ${Math.round(data.intervalSeconds / 60)} min; checked every minute`
+          : `Auto-refresh every ${data.intervalSeconds}s`}
+      </div>
       {data.lastError && <div className="text-red-300">Error: {data.lastError}</div>}
     </div>
   ) : isError ? (
-    "Cannot reach the server."
+    STATIC_MODE ? "The published snapshot could not be loaded." : "Cannot reach the server."
   ) : (
     "Connecting…"
   );
@@ -69,8 +74,23 @@ export function RefreshButton() {
   const status = useSyncStatus();
   const busy = refresh.isPending || status.data?.state === "syncing";
   return (
-    <Tip content={refresh.data?.throttled ? "Refreshed moments ago – try again in a few seconds" : "Re-read the Google Sheet now"} side="bottom">
-      <Button size="icon" variant="outline" onClick={() => refresh.mutate()} disabled={refresh.isPending} aria-label="Refresh data from Google Sheets">
+    <Tip
+      content={
+        STATIC_MODE
+          ? "Check for a newer published snapshot"
+          : refresh.data?.throttled
+            ? "Refreshed moments ago – try again in a few seconds"
+            : "Re-read the Google Sheet now"
+      }
+      side="bottom"
+    >
+      <Button
+        size="icon"
+        variant="outline"
+        onClick={() => refresh.mutate()}
+        disabled={refresh.isPending}
+        aria-label={STATIC_MODE ? "Check for a newer snapshot" : "Refresh data from Google Sheets"}
+      >
         <RefreshCw className={cn("size-4", busy && "animate-spin")} />
       </Button>
     </Tip>

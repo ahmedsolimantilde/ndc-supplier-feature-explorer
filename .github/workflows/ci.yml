@@ -55,6 +55,10 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+      # GitHub Pages mode: static export with an encrypted snapshot (no data needed to build).
+      - name: Static export builds
+        run: NEXT_PUBLIC_BASE_PATH=/ndc-supplier-feature-explorer npm run build:static
+
       - name: Dependency audit
         run: npm audit --audit-level=high
 

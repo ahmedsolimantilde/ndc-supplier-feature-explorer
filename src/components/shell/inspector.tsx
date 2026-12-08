@@ -10,6 +10,7 @@ import type { Feature } from "@/lib/domain/schema";
 import { isSupportPositive, norm } from "@/lib/domain/status";
 import { NdcChip, ReviewBadge, SupportChip } from "@/components/status/status";
 import { Button } from "@/components/ui/primitives";
+import { supplierHref } from "@/lib/runtime";
 
 /** Renders text preserving line breaks and turning URLs into safe links. */
 export function RichText({ text }: { text: string }) {
@@ -76,7 +77,7 @@ function InspectorBody({ f, model, onSelect }: { f: Feature; model: Model; onSel
       <section aria-label="Status">
         <dl className="rounded-xl border border-border bg-surface px-4">
           <Field label="Supplier">
-            <Link href={`/suppliers/${f.supplierId}`} className="font-medium text-primary hover:underline">
+            <Link href={supplierHref(f.supplierId)} className="font-medium text-primary hover:underline">
               {f.supplierName}
             </Link>
           </Field>

@@ -13,6 +13,7 @@ import { FeatureList } from "@/components/explorer/feature-list";
 import { REVIEW_COLOR } from "@/components/status/status";
 import { Card, DerivedTag, EmptyState, MultiSelect, OfficialTag, PageHeader, SearchInput } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
+import { supplierHref } from "@/lib/runtime";
 
 interface GapCategory {
   id: string;
@@ -148,7 +149,7 @@ function GapsContent({ model }: { model: Model }) {
           {[...bySupplier.entries()].map(([sid, list]) => (
             <Card key={sid} className="min-w-0 p-4">
               <div className="mb-1 flex items-center justify-between">
-                <Link href={`/suppliers/${sid}`} className="font-semibold text-text hover:text-primary">
+                <Link href={supplierHref(sid)} className="font-semibold text-text hover:text-primary">
                   {model.supplierById.get(sid)?.name}
                 </Link>
                 <span className="rounded-full bg-surface-2 px-2 text-xs tabular-nums text-muted">{list.length}</span>

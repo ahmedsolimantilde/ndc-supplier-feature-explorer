@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# encrypted snapshot written by `npm run export:data` (published only via GitHub Pages)
+/public/data/
+
 # production
 /build
 

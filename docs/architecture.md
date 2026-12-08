@@ -123,8 +123,26 @@ Key rules:
 | Google access | `spreadsheets.readonly` scope; no write code paths |
 | Browser | CSP `default-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`, nosniff, HSTS, `noindex` |
 | Mutations | None, except `POST /api/sync` (re-read only), which is same-origin checked and throttled |
-| Access control | None by default (internal network only); optional Basic auth in `src/proxy.ts`; SSO hook point |
+| Access control | None by default (internal network only); optional Basic auth in `src/proxy.server.ts`; SSO hook point |
 | Exports | CSV formula-injection neutralised |
+
+## GitHub Pages mode
+
+```mermaid
+flowchart LR
+  GS[(Google Sheet)] -->|read-only, every ~10 min| GA[GitHub Action<br/>export:data]
+  GA -->|AES-256-GCM, key = PBKDF2 of SITE_PASSWORD| ENC[data/dataset.enc.json]
+  GA --> META[data/meta.json<br/>hash + time only]
+  GA -->|build:static| SITE[Static app]
+  ENC & META & SITE --> PAGES[GitHub Pages]
+  PAGES --> B[Browser]
+  B -->|password, Web Crypto| D[Decrypted dataset in memory]
+  B -->|poll every 60 s| META
+```
+
+The static build swaps the data hooks for `src/lib/client/static-data.ts`; everything after the
+dataset (metrics, search, graph, views) is the same code as server mode. The password is the only
+access control and the encrypted file is public, so security rests on the password's strength.
 
 ## Scaling notes
 

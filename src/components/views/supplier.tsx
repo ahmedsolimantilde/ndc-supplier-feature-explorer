@@ -16,6 +16,7 @@ import { FeatureList } from "@/components/explorer/feature-list";
 import { areaKey, SupplierTree, supplierKey, useTreeExpansion } from "@/components/explorer/supplier-tree";
 import { CoverageRing, DistributionBar, NDC_COLOR, ndcSegments, supportSegments } from "@/components/status/status";
 import { Button, Card, CardHeader, DerivedTag, EmptyState, PageHeader, Segmented, Tip } from "@/components/ui/primitives";
+import { supplierHref } from "@/lib/runtime";
 
 function Stat({ label, value, color, href }: { label: string; value: ReactNode; color?: string; href?: string }) {
   const inner = (
@@ -122,7 +123,7 @@ function SupplierContent({ model, id }: { model: Model; id: string }) {
             <CoverageRing value={s.coverage} size={92} stroke={9} label="Implemented" />
             <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
               {(["implemented", "partial", "not_implemented", "unknown"] as const).map((k) => (
-                <Stat key={k} label={NDC_LABEL[k]} value={s.ndc[k]} color={NDC_COLOR[k]} href={`/suppliers/${id}?ndc=${k}`} />
+                <Stat key={k} label={NDC_LABEL[k]} value={s.ndc[k]} color={NDC_COLOR[k]} href={supplierHref(id, `ndc=${k}`)} />
               ))}
             </div>
           </div>
@@ -233,7 +234,9 @@ function SupplierContent({ model, id }: { model: Model; id: string }) {
 }
 
 export function SupplierView() {
-  const params = useParams<{ slug: string }>();
-  const id = decodeURIComponent(params.slug ?? "");
+  const params = useParams<{ slug?: string }>();
+  const search = useSearchParams();
+  // Server mode: /suppliers/<id>. Static export (GitHub Pages): /supplier/?id=<id>.
+  const id = params.slug ? decodeURIComponent(params.slug) : (search.get("id") ?? "");
   return <DataGate>{(model) => <SupplierContent key={id} model={model} id={id} />}</DataGate>;
 }

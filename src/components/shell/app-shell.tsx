@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useTheme } from "next-themes";
 import { ChevronDown, ChevronRight, Laptop, Menu, Moon, Network, Search, Sun, X } from "lucide-react";
@@ -12,7 +12,9 @@ import { Button, Kbd, Popover, SearchInput, Tip } from "@/components/ui/primitiv
 import { NAV } from "./nav";
 import { FreshnessBanner, RefreshButton, SyncIndicator } from "./sync-indicator";
 import { CommandPalette } from "./command-palette";
+import { LockButton } from "./password-gate";
 import { FeatureInspector } from "./inspector";
+import { supplierHref, supplierIdFromLocation } from "@/lib/runtime";
 
 const PaletteCtx = createContext<{ open: () => void }>({ open: () => {} });
 export const usePalette = () => useContext(PaletteCtx);
@@ -37,6 +39,7 @@ function Brand() {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const currentSupplier = supplierIdFromLocation(pathname, useSearchParams());
   const { model } = useModel();
   const [filter, setFilter] = useState("");
   const [showSuppliers, setShowSuppliers] = useState(true);
@@ -90,8 +93,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <div className="min-h-0 flex-1 space-y-px overflow-y-auto pr-1">
               {suppliers.map((s) => {
                 const sum = model!.summaryBySupplier.get(s.id)!;
-                const href = `/suppliers/${s.id}`;
-                const active = pathname === href;
+                const href = supplierHref(s.id);
+                const active = currentSupplier === s.id;
                 return (
                   <Link
                     key={s.id}
@@ -139,14 +142,15 @@ function ThemeToggle() {
 
 function Breadcrumbs() {
   const pathname = usePathname();
+  const search = useSearchParams();
   const { model } = useModel();
   const crumbs: { href: string; label: string }[] = [{ href: "/", label: "NDC Platform" }];
   const nav = NAV.find((n) => n.href !== "/" && isActive(pathname, n.href));
   if (nav) crumbs.push({ href: nav.href, label: nav.label });
-  if (pathname.startsWith("/suppliers/")) {
-    const id = decodeURIComponent(pathname.split("/")[2] ?? "");
+  const id = supplierIdFromLocation(pathname, search);
+  if (id) {
     crumbs.push({ href: "/explorer", label: "Suppliers" });
-    crumbs.push({ href: pathname, label: model?.supplierById.get(id)?.name ?? id });
+    crumbs.push({ href: supplierHref(id), label: model?.supplierById.get(id)?.name ?? id });
   }
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-sm md:flex">
@@ -190,7 +194,7 @@ function SupplierQuickSelect() {
           return (
             <button
               key={s.id}
-              onClick={() => router.push(`/suppliers/${s.id}`)}
+              onClick={() => router.push(supplierHref(s.id))}
               className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2"
             >
               <span className="flex-1 truncate">{s.name}</span>
@@ -269,6 +273,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SyncIndicator />
               <RefreshButton />
               <ThemeToggle />
+              <LockButton />
             </div>
           </header>
           <FreshnessBanner />

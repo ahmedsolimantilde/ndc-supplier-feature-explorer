@@ -8,6 +8,13 @@ supplier pages, a comparison matrix and a gap analysis.
 The Google Sheet is the **single source of truth**. The app never writes to it, holds no copy in a
 database, and picks up edits automatically (default: every 60 seconds).
 
+It runs in two ways:
+
+- **Server mode** (Docker / Node): a Next.js server reads the sheet every 60 seconds.
+- **GitHub Pages mode**: a free, password-protected static site. A scheduled GitHub Action reads the
+  sheet about every 10 minutes and publishes it **encrypted**; the browser decrypts it with the site
+  password. See [GitHub Pages](#github-pages-password-protected-static-site).
+
 - [Pages](#pages)
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
@@ -16,7 +23,7 @@ database, and picks up edits automatically (default: every 60 seconds).
 - [Synchronisation](#synchronisation)
 - [Security](#security)
 - [Testing](#testing)
-- [Deployment](#deployment)
+- [Deployment](#deployment) (Docker, Node, GitHub Pages)
 - [Project structure](#project-structure)
 - [Architecture](docs/architecture.md)
 
@@ -126,7 +133,7 @@ npm run verify:live   # reads .env.local, exits 1 if any workbook number disagre
 
 ## Synchronisation
 
-- A background job (started from `instrumentation.ts`) reads the whole workbook every
+- A background job (started from `instrumentation.server.ts`) reads the whole workbook every
   `SYNC_INTERVAL_SECONDS`. Concurrent refreshes are merged into one.
 - Requests retry with exponential backoff and jitter, and honour `Retry-After` on 429. Permission or
   configuration errors are not retried.
@@ -139,8 +146,8 @@ npm run verify:live   # reads .env.local, exits 1 if any workbook number disagre
 ## Security
 
 - **There is no sign-in for now.** Run the app only on an internal network or behind your VPN or SSO
-  proxy. For a quick barrier, set `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD`. `src/proxy.ts` is the
-  single place to plug in SSO later.
+  proxy. For a quick barrier, set `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD`. `src/proxy.server.ts` is
+  the single place to plug in SSO later. (GitHub Pages mode has its own password screen, below.)
 - Strictly read-only: there are no write endpoints, and the Google scope is read-only.
 - Google credentials are server-side only. The browser talks only to this app's own API.
 - Security headers on every response: CSP (`default-src 'self'`, `frame-ancestors 'none'`),
@@ -159,6 +166,9 @@ npm run verify:live   # reads .env.local, exits 1 if any workbook number disagre
 | `npm test` | Vitest unit tests: parsing, header/tab discovery, edge cases, metrics and reconciliation, filters, search, graph model and layout, comparison and CSV, retry/backoff, sync state machine, config, source adapters, Basic auth |
 | `npm run e2e` | Playwright against the production standalone server in fixture mode, on desktop and mobile viewports, with axe accessibility checks. Includes a live-update test that edits the source file and waits for the UI to change. Run `npm run build` first. |
 | `npm run verify:live` | Reconciles the real workbook (needs access). |
+| `npm run export:data` | GitHub Pages mode: reads the sheet and writes the encrypted snapshot to `public/data/` (needs `SITE_PASSWORD`). |
+| `npm run build:static` | GitHub Pages mode: static export to `out/` (set `NEXT_PUBLIC_BASE_PATH`, e.g. `/ndc-supplier-feature-explorer`). |
+| `npm run serve:static -- /<base-path>` | Serves `out/` locally the way GitHub Pages does. |
 
 Tests never use the real workbook. They use a synthetic fixture
 ([`tests/fixtures/workbook.ts`](tests/fixtures/workbook.ts), regenerated with `npm run fixture`).
@@ -191,6 +201,46 @@ PORT=3000 node .next/standalone/server.js
 The sync job keeps its state in memory, so run **one instance**, or accept that each instance syncs
 on its own (that is safe because everything is read-only).
 
+### GitHub Pages (password-protected static site)
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs every 10 minutes, on every push to
+`main`, and on demand (**Actions → Publish to GitHub Pages → Run workflow**). Each run:
+
+1. reads the workbook (read-only) with the same parser as the server,
+2. encrypts the validated dataset with `SITE_PASSWORD` (AES-256-GCM, key from PBKDF2-SHA256 with
+   600,000 iterations and a random salt, gzip before encryption) into `data/dataset.enc.json`,
+3. writes `data/meta.json` with only the content hash, the fetch time and the schedule,
+4. builds the static app (`output: "export"`) and deploys it to Pages.
+
+In the browser, a password screen decrypts the snapshot with Web Crypto. The password stays in the
+tab (or in this browser if **Remember on this device** is ticked) until **Lock** is pressed. Open
+pages check `meta.json` every minute and reload the data when it changes. Supplier pages use
+`/supplier/?id=…`, so no supplier name appears in a public file path.
+
+Setup: repository **Settings → Pages → Source: GitHub Actions**, and these Actions secrets:
+
+| Secret | Required | Purpose |
+| --- | --- | --- |
+| `SITE_PASSWORD` | yes | Password for the site; encrypts the data. Change it and re-run the workflow to rotate. |
+| `GOOGLE_SHEETS_SPREADSHEET_ID` | yes | The workbook ID. |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` or `GOOGLE_API_KEY` | no | Without them the sheet must stay shared as "anyone with the link". |
+
+What to know about this mode:
+
+- **The password is the only protection.** The site, its code and the encrypted file are public, so
+  anyone can download the file and guess passwords offline. Use a long random passphrase (for example
+  five or more random words). There is one shared password and no per-user access or audit log.
+- Updates are not instant: GitHub may start scheduled runs late, and Pages caches files for a few
+  minutes. The UI shows the snapshot time and marks data older than an hour as stale.
+- GitHub Pages cannot send custom headers, so the CSP and other headers from server mode do not
+  apply. Pages are `noindex` and `robots.txt` disallows crawling.
+- The repository's Actions logs are public. The export step prints no workbook content, names,
+  counts or error details; run `npm run verify:live` locally to diagnose a failure.
+- GitHub pauses scheduled workflows in public repositories after 60 days without activity; re-enable
+  the workflow under **Actions** if that happens.
+- Route handlers, the proxy and instrumentation are named `*.server.ts`, which only the server build
+  includes (`pageExtensions` in `next.config.ts`).
+
 ## Project structure
 
 ```
@@ -200,10 +250,13 @@ src/
                        explorer tree, graph, charts, status chips, primitives
   lib/domain/          Pure, tested logic: schema (Zod), parse, status, metrics, filters,
                        search, graph model/layout, comparison
-  lib/client/          Data hooks (TanStack Query), URL state, providers
+  lib/client/          Data hooks (TanStack Query), URL state, providers, static snapshot loader
+  lib/crypto.ts        Snapshot encryption (GitHub Pages mode)
+  lib/runtime.ts       Server vs static mode, supplier links
   server/              Config, sync manager, retry, Google sources (api, public, fixture)
-  proxy.ts             Optional Basic auth (single hook point for SSO)
-scripts/               verify-live, make-fixture, prepare-standalone
+  proxy.server.ts      Optional Basic auth (single hook point for SSO)
+scripts/               verify-live, make-fixture, prepare-standalone,
+                       export-static-data, build-static, serve-static (GitHub Pages mode)
 tests/                 unit (Vitest), e2e (Playwright), fixtures (synthetic workbook)
 docs/architecture.md   Architecture and data-flow diagrams
 ```

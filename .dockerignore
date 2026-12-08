@@ -3,6 +3,8 @@
 .github
 node_modules
 .next
+out
+public/data
 .e2e
 test-results
 playwright-report

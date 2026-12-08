@@ -5,8 +5,13 @@ import { useEffect, useMemo } from "react";
 import type { Dataset, Feature, Supplier, SyncStatus } from "@/lib/domain/schema";
 import { groupBySupplier, orderedAreas, summarize, uniqueFeatures, type FeatureRowKey, type Summary } from "@/lib/domain/metrics";
 import { buildSearchIndex, type SearchIndex } from "@/lib/domain/search";
+import { WrongPasswordError } from "@/lib/crypto";
+import { STATIC_MODE } from "@/lib/runtime";
+import { fetchStaticDataset, fetchStaticStatus, LockedError } from "./static-data";
 
 const STATUS_POLL_MS = 15_000;
+/** Static mode: the published snapshot changes at most every few minutes. */
+const STATIC_STATUS_POLL_MS = 60_000;
 
 export class ApiError extends Error {
   constructor(
@@ -30,9 +35,14 @@ async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
 export function useSyncStatus() {
   return useQuery({
     queryKey: ["sync-status"],
-    queryFn: () => getJson<SyncStatus>("/api/sync"),
+    queryFn: STATIC_MODE ? fetchStaticStatus : () => getJson<SyncStatus>("/api/sync"),
     // Poll quickly while the server is (re)reading the sheet, slower once settled.
-    refetchInterval: (q) => (q.state.data && (q.state.data.state === "initializing" || q.state.data.state === "syncing") ? 2000 : STATUS_POLL_MS),
+    refetchInterval: (q) =>
+      STATIC_MODE
+        ? STATIC_STATUS_POLL_MS
+        : q.state.data && (q.state.data.state === "initializing" || q.state.data.state === "syncing")
+          ? 2000
+          : STATUS_POLL_MS,
     refetchIntervalInBackground: false,
     staleTime: 0,
   });
@@ -44,14 +54,19 @@ export function useDataset() {
   const status = useSyncStatus();
   const query = useQuery({
     queryKey: ["dataset"],
-    queryFn: async () => {
-      const ds = await getJson<Dataset>("/api/dataset");
-      void qc.invalidateQueries({ queryKey: ["sync-status"] });
-      return ds;
-    },
+    queryFn: STATIC_MODE
+      ? fetchStaticDataset
+      : async () => {
+          const ds = await getJson<Dataset>("/api/dataset");
+          void qc.invalidateQueries({ queryKey: ["sync-status"] });
+          return ds;
+        },
     staleTime: Infinity,
     refetchOnWindowFocus: false,
-    retry: (count, err) => count < 6 && (!(err instanceof ApiError) || err.status >= 500),
+    retry: (count, err) =>
+      count < 6 &&
+      !(err instanceof LockedError || err instanceof WrongPasswordError) &&
+      (!(err instanceof ApiError) || err.status >= 500),
     retryDelay: (n) => Math.min(15_000, 1000 * 2 ** n),
   });
   const serverVersion = status.data?.version;
@@ -67,10 +82,15 @@ export function useDataset() {
 export function useRefresh() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => getJson<SyncStatus & { throttled: boolean }>("/api/sync", { method: "POST" }),
+    mutationFn: async (): Promise<SyncStatus & { throttled: boolean }> =>
+      STATIC_MODE
+        ? // No server to re-read the sheet: check for a newer published snapshot instead.
+          { ...(await fetchStaticStatus()), throttled: false }
+        : getJson<SyncStatus & { throttled: boolean }>("/api/sync", { method: "POST" }),
     onSuccess: (status) => {
       qc.setQueryData(["sync-status"], status);
-      void qc.invalidateQueries({ queryKey: ["dataset"] });
+      // Static mode: useDataset reloads only when the published version differs.
+      if (!STATIC_MODE) void qc.invalidateQueries({ queryKey: ["dataset"] });
     },
   });
 }

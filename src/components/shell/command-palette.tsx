@@ -9,6 +9,7 @@ import { search } from "@/lib/domain/search";
 import { NdcChip, SupportChip } from "@/components/status/status";
 import { Kbd } from "@/components/ui/primitives";
 import { NAV } from "./nav";
+import { supplierHref } from "@/lib/runtime";
 
 const itemCls =
   "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text aria-selected:bg-primary-soft aria-selected:text-text data-[selected=true]:bg-primary-soft";
@@ -73,7 +74,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         {suppliers.length > 0 && (
           <Command.Group heading="Suppliers" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-subtle">
             {suppliers.map((h) => (
-              <Command.Item key={h.id} value={`s:${h.id}`} onSelect={() => go(`/suppliers/${h.id}`)} className={itemCls}>
+              <Command.Item key={h.id} value={`s:${h.id}`} onSelect={() => go(supplierHref(h.id))} className={itemCls}>
                 <Boxes className="size-4 text-primary" aria-hidden />
                 <span className="flex-1">{h.label}</span>
                 <span className="text-xs text-subtle">{h.sub}</span>
@@ -88,7 +89,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                 <Command.Item
                   key={h.id}
                   value={`a:${h.id}`}
-                  onSelect={() => go(`/suppliers/${h.supplierId}?area=${encodeURIComponent(h.label)}`)}
+                  onSelect={() => go(supplierHref(h.supplierId, `area=${encodeURIComponent(h.label)}`))}
                   className={itemCls}
                 >
                   <Layers className="size-4 text-muted" aria-hidden />

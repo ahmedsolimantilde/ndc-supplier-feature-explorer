@@ -32,23 +32,43 @@ const securityHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
 ];
 
-const nextConfig: NextConfig = {
+const turbopack: NextConfig["turbopack"] = {
+  rules: {
+    "*.css": {
+      loaders: ["@tailwindcss/turbopack"],
+      as: "*.css",
+    },
+  },
+};
+
+/**
+ * Static export for GitHub Pages (`npm run build:static`, see scripts/build-static.mjs).
+ * There is no server: route handlers, the proxy and instrumentation are named `*.server.ts(x)` and are
+ * only picked up by the server build's pageExtensions. Cache Components / Partial Prefetching are not
+ * supported with `output: "export"` (node_modules/next/dist/docs/app/guides/static-exports.md).
+ */
+const staticConfig: NextConfig = {
+  output: "export",
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+  trailingSlash: true,
+  images: { unoptimized: true },
+  pageExtensions: ["tsx", "ts"],
+  poweredByHeader: false,
+  turbopack,
+};
+
+/** Default: self-hosted Next.js server that syncs the workbook (Docker / `npm start`). */
+const serverConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  pageExtensions: ["server.tsx", "server.ts", "tsx", "ts"],
+  turbopack,
   async headers() {
     // API routes set their own Cache-Control (the dataset route relies on ETag revalidation).
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
 };
 
-export default nextConfig;
+export default process.env.STATIC_EXPORT === "1" ? staticConfig : serverConfig;

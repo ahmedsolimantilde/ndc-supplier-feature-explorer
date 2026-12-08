@@ -11,6 +11,7 @@ import { DistributionBar, FeatureStatus, ndcSegments } from "@/components/status
 import { RichText } from "@/components/shell/inspector";
 import { Tip } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
+import { supplierHref } from "@/lib/runtime";
 
 export interface TreeExpansion {
   isOpen: (key: string) => boolean;
@@ -180,7 +181,7 @@ function SupplierNode({ supplier, features, all, exp, model }: { supplier: Suppl
           {sum.ndc.implemented}/{sum.checks} impl.
         </span>
         <Tip content="Open supplier page">
-          <Link href={`/suppliers/${supplier.id}`} className="rounded-md p-1 text-subtle hover:bg-surface-2 hover:text-primary" aria-label={`Open ${supplier.name} page`}>
+          <Link href={supplierHref(supplier.id)} className="rounded-md p-1 text-subtle hover:bg-surface-2 hover:text-primary" aria-label={`Open ${supplier.name} page`}>
             <ArrowUpRight className="size-4" />
           </Link>
         </Tip>
