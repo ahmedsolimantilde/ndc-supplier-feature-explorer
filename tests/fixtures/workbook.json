@@ -1,0 +1,708 @@
+{
+  "spreadsheetId": "fixture-spreadsheet",
+  "title": "NDC Supplier Feature Coverage (fixture)",
+  "sheets": [
+    {
+      "title": "Overview",
+      "gid": "999",
+      "index": 0,
+      "hidden": false,
+      "rows": [
+        [],
+        [
+          "",
+          "NDC Supplier Feature Coverage (synthetic fixture)"
+        ],
+        [
+          "",
+          "Invented data for automated tests. Not real supplier information."
+        ],
+        [],
+        [
+          "",
+          "Suppliers",
+          "Checks reviewed",
+          "Implemented",
+          "Supported gaps",
+          "Needs verification"
+        ],
+        [
+          "",
+          "4",
+          "48",
+          "17",
+          "2",
+          "3"
+        ],
+        [],
+        [
+          "",
+          "Supplier",
+          "Checks",
+          "Implemented",
+          "Partial",
+          "Not implemented",
+          "Unknown",
+          "Supported gaps",
+          "Needs verification"
+        ],
+        [
+          "",
+          "AuroraAir",
+          "12",
+          "7",
+          "2",
+          "2",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "",
+          "BorealisNdc",
+          "12",
+          "7",
+          "1",
+          "3",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "",
+          "CirrusV2",
+          "12",
+          "0",
+          "0",
+          "4",
+          "8",
+          "0",
+          "1"
+        ],
+        [
+          "",
+          "DracoLegacy",
+          "12",
+          "3",
+          "0",
+          "6",
+          "3",
+          "0",
+          "0"
+        ],
+        [],
+        [
+          "",
+          "Definitions"
+        ],
+        [
+          "",
+          "Inferred",
+          "Support inferred from public documentation, not confirmed by the supplier."
+        ],
+        [
+          "",
+          "Unknown",
+          "No evidence either way yet."
+        ],
+        [
+          "",
+          "Supported gap",
+          "The supplier supports the feature but the platform has not implemented it."
+        ]
+      ]
+    },
+    {
+      "title": "AuroraAir",
+      "gid": "1001",
+      "index": 1,
+      "hidden": false,
+      "rows": [
+        [],
+        [
+          "",
+          "AuroraAir"
+        ],
+        [
+          "",
+          "Implemented",
+          "Partial",
+          "Not implemented",
+          "Unknown",
+          "Supported gaps",
+          ""
+        ],
+        [
+          "",
+          "7",
+          "2",
+          "2",
+          "1",
+          "1"
+        ],
+        [],
+        [
+          "",
+          "Area",
+          "Feature",
+          "Supplier support",
+          "NDC status",
+          "Review",
+          "Details"
+        ],
+        [
+          "",
+          "Shopping",
+          "Air shopping",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Offer price",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Fare families",
+          "Inferred",
+          "Partial",
+          "Needs verification",
+          "Fare families returned for selected markets only."
+        ],
+        [
+          "",
+          "Booking",
+          "Order create",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Hold booking",
+          "Supported",
+          "Not implemented",
+          "Gap",
+          "Hold supported by the supplier; not yet built in the platform."
+        ],
+        [
+          "",
+          "Booking",
+          "Instant ticketing",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Order retrieve",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Voluntary cancellation",
+          "Inferred",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Name change",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Seat selection",
+          "Supported",
+          "Partial",
+          "Limited coverage",
+          "Seat map available, paid seats only. See https://example.com/aurora/seats"
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Extra baggage",
+          "Unknown",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Meals",
+          "Unsupported",
+          "Unknown",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "title": "BorealisNdc",
+      "gid": "1002",
+      "index": 2,
+      "hidden": false,
+      "rows": [
+        [],
+        [
+          "",
+          "BorealisNdc"
+        ],
+        [
+          "",
+          "Implemented",
+          "Partial",
+          "Not implemented",
+          "Unknown",
+          "Supported gaps",
+          ""
+        ],
+        [
+          "",
+          "7",
+          "1",
+          "3",
+          "1",
+          "1"
+        ],
+        [],
+        [
+          "",
+          "Area",
+          "Feature",
+          "Supplier support",
+          "NDC status",
+          "Review",
+          "Details"
+        ],
+        [
+          "",
+          "Shopping",
+          "Air shopping",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Offer price",
+          "Inferred",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Fare families",
+          "Unknown",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Order create",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Hold booking",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Instant ticketing",
+          "Supported",
+          "Partial",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Order retrieve",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Voluntary cancellation",
+          "Inferred",
+          "Not implemented",
+          "Gap",
+          "Cancellation documented in the supplier guide."
+        ],
+        [
+          "",
+          "Servicing",
+          "Name change",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Seat selection",
+          "Inferred",
+          "Not implemented",
+          "Needs verification",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Extra baggage",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Meals",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "title": "CirrusV2",
+      "gid": "1003",
+      "index": 3,
+      "hidden": false,
+      "rows": [
+        [],
+        [
+          "",
+          "Cirrus V2"
+        ],
+        [
+          "",
+          "Implemented",
+          "Partial",
+          "Not implemented",
+          "Unknown",
+          "Supported gaps",
+          ""
+        ],
+        [
+          "",
+          "0",
+          "0",
+          "4",
+          "8",
+          "0"
+        ],
+        [],
+        [
+          "",
+          "Area",
+          "Feature",
+          "Supplier support",
+          "NDC status",
+          "Review",
+          "Details"
+        ],
+        [
+          "",
+          "Shopping",
+          "Air shopping",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Offer price",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Fare families",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Order create",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Hold booking",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Instant ticketing",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Order retrieve",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Voluntary cancellation",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Name change",
+          "Unknown",
+          "Not implemented",
+          "Needs verification",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Seat selection",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Extra baggage",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Meals",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "title": "DracoLegacy",
+      "gid": "1004",
+      "index": 4,
+      "hidden": false,
+      "rows": [
+        [],
+        [
+          "",
+          "DracoLegacy"
+        ],
+        [
+          "",
+          "Implemented",
+          "Partial",
+          "Not implemented",
+          "Unknown",
+          "Supported gaps",
+          "Legacy supplier entry. DracoV3 has its own tab."
+        ],
+        [
+          "",
+          "3",
+          "0",
+          "6",
+          "3",
+          "0"
+        ],
+        [],
+        [
+          "",
+          "Area",
+          "Feature",
+          "Supplier support",
+          "NDC status",
+          "Review",
+          "Details"
+        ],
+        [
+          "",
+          "Shopping",
+          "Air shopping",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Offer price",
+          "Supported",
+          "Not implemented",
+          "Legacy entry",
+          ""
+        ],
+        [
+          "",
+          "Shopping",
+          "Fare families",
+          "Supported",
+          "Not implemented",
+          "Legacy entry",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Order create",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Hold booking",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Booking",
+          "Instant ticketing",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Order retrieve",
+          "Supported",
+          "Implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Servicing",
+          "Voluntary cancellation",
+          "Supported",
+          "Not implemented",
+          "Discrepancy",
+          "Supplier states cancellation is free within 24h; platform tests show a fee."
+        ],
+        [
+          "",
+          "Servicing",
+          "Name change",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Seat selection",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Extra baggage",
+          "Unknown",
+          "Not implemented",
+          "",
+          ""
+        ],
+        [
+          "",
+          "Ancillaries",
+          "Meals",
+          "Unknown",
+          "Unknown",
+          "",
+          ""
+        ]
+      ]
+    }
+  ]
+}

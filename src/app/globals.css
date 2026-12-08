@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --surface-2: #f0f2f9;
+  --surface-3: #e7eaf4;
+  --border: #e1e5f0;
+  --border-strong: #cdd3e3;
+  --text: #0e1530;
+  --muted: #5a6382;
+  --subtle: #5f6784;
+  --primary: #4f46e5;
+  --primary-soft: #eef0ff;
+  --primary-fg: #ffffff;
+  --navy: #0b1a3e;
+  --navy-2: #12244f;
+  --navy-text: #c9d3f2;
+  --ring: #6366f1;
+
+  /* NDC implementation */
+  --c-implemented: #15a34a;
+  --c-partial: #ea7a0c;
+  --c-not-implemented: #dc2626;
+  --c-unknown: #8b93a7;
+  --c-unspecified: #c3c8d6;
+  --c-other: #64748b;
+  --s-implemented: #e7f7ed;
+  --s-partial: #fff1e2;
+  --s-not-implemented: #fdeaea;
+  --s-unknown: #eef0f4;
+  --s-unspecified: #f5f6f9;
+  --s-other: #eef1f5;
+
+  /* Supplier support */
+  --c-supported: #2563eb;
+  --c-inferred: #7c3aed;
+  --c-unsupported: #be123c;
+  --s-supported: #e8f0ff;
+  --s-inferred: #f2ecff;
+  --s-unsupported: #ffe9ef;
+
+  /* Review */
+  --c-gap: #c2410c;
+  --c-verify: #b45309;
+  --c-limited: #0e7490;
+  --c-discrepancy: #a21caf;
+  --c-legacy: #475569;
+  --c-limits: #0369a1;
+
+  /* Text-safe variants of the status colours (WCAG AA ≥ 4.5:1 on surfaces and soft chips) */
+  --t-implemented: #137535;
+  --t-partial: #a84b07;
+  --t-not-implemented: #b91c1c;
+  --t-supported: #1d4ed8;
+  --t-inferred: #6d28d9;
+  --t-unsupported: #be123c;
+  --t-other: #475569;
+  --t-gap: #9a3412;
+  --t-verify: #92400e;
+  --t-limited: #0b6478;
+  --t-discrepancy: #a21caf;
+  --t-legacy: #475569;
+  --t-limits: #0369a1;
+  /* Heatmap fills: always readable with var(--text) */
+  --heat-implemented: #15a34a;
+  --heat-supported: #60a5fa;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 64 / 0.05), 0 1px 1px rgb(16 24 64 / 0.03);
+  --shadow-md: 0 4px 16px -4px rgb(16 24 64 / 0.10), 0 2px 4px rgb(16 24 64 / 0.04);
+  --shadow-lg: 0 20px 48px -12px rgb(16 24 64 / 0.25);
+}
+
+.dark {
+  --bg: #080d1c;
+  --surface: #0f1629;
+  --surface-2: #141d36;
+  --surface-3: #1b2645;
+  --border: #212c4a;
+  --border-strong: #2d3a5f;
+  --text: #e5e9f6;
+  --muted: #98a2c2;
+  --subtle: #8792b3;
+  --primary: #818cf8;
+  --primary-soft: #1e2350;
+  --primary-fg: #0b1030;
+  --navy: #060b18;
+  --navy-2: #0d1630;
+  --navy-text: #aab5d8;
+  --ring: #818cf8;
+
+  --c-implemented: #34d06f;
+  --c-partial: #fb9a3c;
+  --c-not-implemented: #f45b5b;
+  --c-unknown: #8892ad;
+  --c-unspecified: #4b5676;
+  --c-other: #94a3b8;
+  --s-implemented: #0f2e1d;
+  --s-partial: #33210d;
+  --s-not-implemented: #3a1416;
+  --s-unknown: #1c2440;
+  --s-unspecified: #151c33;
+  --s-other: #1c2440;
+
+  --c-supported: #6b9cff;
+  --c-inferred: #a78bfa;
+  --c-unsupported: #fb7194;
+  --s-supported: #14244a;
+  --s-inferred: #241a46;
+  --s-unsupported: #3b1424;
+
+  --c-gap: #fb923c;
+  --c-verify: #fbbf24;
+  --c-limited: #22d3ee;
+  --c-discrepancy: #e879f9;
+  --c-legacy: #94a3b8;
+  --c-limits: #38bdf8;
+
+  --t-implemented: #34d06f;
+  --t-partial: #fb9a3c;
+  --t-not-implemented: #f45b5b;
+  --t-supported: #6b9cff;
+  --t-inferred: #a78bfa;
+  --t-unsupported: #fb7194;
+  --t-other: #94a3b8;
+  --t-gap: #fb923c;
+  --t-verify: #fbbf24;
+  --t-limited: #22d3ee;
+  --t-discrepancy: #e879f9;
+  --t-legacy: #94a3b8;
+  --t-limits: #38bdf8;
+  --heat-implemented: #166534;
+  --heat-supported: #1e40af;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 6px 20px -6px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 56px -12px rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-navy-text: var(--navy-text);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-card: var(--shadow-sm);
+  --shadow-pop: var(--shadow-md);
+  --shadow-float: var(--shadow-lg);
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-slide-in-right: slide-in-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-in-left: slide-in-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-in: pop-in 140ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes pop-in {
+  from { transform: scale(0.97); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--border);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* Thin, theme-aware scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* XSD-style tree guide lines */
+.tree-guide {
+  position: relative;
+}
+.tree-guide::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--border-strong);
+}
+
+/* React Flow theming */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-node-background-color: var(--surface);
+  --xy-node-border: 1px solid var(--border);
+  --xy-edge-stroke: var(--border-strong);
+  --xy-minimap-background-color: var(--surface);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-2);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-border-color: var(--border);
+}
+.react-flow__attribution {
+  background: transparent !important;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
