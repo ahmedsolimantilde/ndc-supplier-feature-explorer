@@ -25,7 +25,7 @@ export const SupportKind = z.enum(["supported", "inferred", "unsupported", "unkn
 export type SupportKind = z.infer<typeof SupportKind>;
 
 /** Normalised "kind" of an NDC implementation value. The raw value is always kept alongside. */
-export const NdcKind = z.enum(["implemented", "partial", "not_implemented", "unknown", "unspecified", "other"]);
+export const NdcKind = z.enum(["implemented", "partial", "not_implemented", "unsupported", "unknown", "unspecified", "other"]);
 export type NdcKind = z.infer<typeof NdcKind>;
 
 export const ReviewKind = z.enum([
@@ -157,5 +157,9 @@ export const SyncStatusSchema = z.object({
   lastError: z.string().nullable(),
   consecutiveFailures: z.number().int(),
   serverTime: z.string(),
+  /** Who read the sheet: the app server, the published snapshot (static mode) or this browser (static live mode). */
+  channel: z.enum(["server", "snapshot", "browser"]).optional(),
+  /** Static mode: when the published fallback snapshot was read from the sheet. */
+  snapshotAt: z.string().nullable().optional(),
 });
 export type SyncStatus = z.infer<typeof SyncStatusSchema>;

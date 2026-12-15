@@ -596,7 +596,7 @@ export function statisticsWorkbook(ds: Dataset, sel: Selection, now = new Date()
   svn.push([b("Total"), ...showNdc.map((nk) => b(total.s.ndc[nk])), b(total.s.checks)]);
 
   /* Feature coverage */
-  const fHeader = ["Category", "Feature", "Suppliers", "Implemented", "Partial", "Not implemented", "NDC unknown or blank", "Coverage", "Supported", "Inferred", "Unsupported", "Support unknown or blank", "Supported gaps", "Needs verification", "Items to update"];
+  const fHeader = ["Category", "Feature", "Suppliers", "Implemented", "Partial", "Not implemented", "NDC unsupported", "NDC unknown or blank", "Coverage", "Supported", "Inferred", "Unsupported", "Support unknown or blank", "Supported gaps", "Needs verification", "Items to update"];
   const byKey = new Map<string, Feature[]>();
   for (const f of sel.features) {
     const arr = byKey.get(f.key);
@@ -614,6 +614,7 @@ export function statisticsWorkbook(ds: Dataset, sel: Selection, now = new Date()
       st.s.ndc.implemented,
       st.s.ndc.partial,
       st.s.ndc.not_implemented,
+      st.s.ndc.unsupported,
       st.ndcUnknownOrBlank,
       pctCell(st.s.checks ? st.s.coverage : null),
       st.s.support.supported,

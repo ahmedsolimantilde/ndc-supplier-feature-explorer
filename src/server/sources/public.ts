@@ -3,6 +3,9 @@ import type { RawSheet, RawWorkbook } from "@/lib/domain/schema";
 import { spreadsheetBaseUrl } from "@/lib/domain/parse";
 import { FatalSourceError, fetchOk, withRetry } from "../retry";
 
+/** Source label of snapshots made from the link-shared export (static mode reads live only for these). */
+export const PUBLIC_SOURCE_LABEL = "Google Sheets link-shared export";
+
 /** Decodes a JavaScript string literal body (\xHH, \uHHHH, \/, \\, \"). */
 export function decodeJsString(s: string): string {
   return s.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)/g, (_, esc: string) => {

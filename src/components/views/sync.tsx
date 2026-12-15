@@ -32,12 +32,12 @@ function SyncContent({ model }: { model: Model }) {
         title="Sync health & data accuracy"
         description={
           STATIC_MODE
-            ? "Google Sheets is the single source of truth. A scheduled GitHub Action reads it, encrypts the result and publishes it here; this page checks for a newer snapshot every minute. Every number written in the workbook is reconciled against the rows."
+            ? "Google Sheets is the single source of truth. Once unlocked, this browser re-reads the link-shared sheet every few seconds while the page is open; a scheduled GitHub Action also publishes an encrypted snapshot that is shown first and used if live reads fail. Every number written in the workbook is reconciled against the rows."
             : "Google Sheets is the single source of truth. The server re-reads it on an interval, keeps the last good copy if a read fails, and reconciles every number written in the workbook against the rows."
         }
         actions={
           <Button variant="primary" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
-            <RefreshCw className={cn("size-4", refresh.isPending && "animate-spin")} /> {STATIC_MODE ? "Check for update" : "Refresh now"}
+            <RefreshCw className={cn("size-4", refresh.isPending && "animate-spin")} /> {STATIC_MODE && st?.channel !== "browser" ? "Check for update" : "Refresh now"}
           </Button>
         }
       />
@@ -54,7 +54,7 @@ function SyncContent({ model }: { model: Model }) {
           </div>
           <dl className="mt-4 space-y-1.5 text-sm">
             {[
-              ...(STATIC_MODE
+              ...(STATIC_MODE && st?.channel !== "browser"
                 ? [
                     ["Snapshot read from the sheet", st ? `${formatRelative(st.lastSuccessAt, now)} (${formatDateTime(st.lastSuccessAt)})` : "—"],
                     ["Publishing schedule", st ? `about every ${Math.round(st.intervalSeconds / 60)} min (GitHub may run it late)` : "—"],
@@ -67,6 +67,9 @@ function SyncContent({ model }: { model: Model }) {
                     ["Next automatic sync", st?.nextSyncAt ? `in ~${Math.max(0, Math.round((Date.parse(st.nextSyncAt) - now) / 1000))}s` : "—"],
                     ["Interval", st ? `${st.intervalSeconds}s (stale after ${st.staleAfterSeconds}s)` : "—"],
                     ["Consecutive failures", st ? String(st.consecutiveFailures) : "—"],
+                    ...(st?.channel === "browser"
+                      ? [["Fallback snapshot read", st.snapshotAt ? `${formatRelative(st.snapshotAt, now)} (${formatDateTime(st.snapshotAt)})` : "—"]]
+                      : []),
                   ]),
               ["Data version", model.ds.version],
             ].map(([k, v]) => (

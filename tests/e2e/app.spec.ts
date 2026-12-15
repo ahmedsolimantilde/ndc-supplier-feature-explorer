@@ -191,5 +191,7 @@ test.describe("real-time updates", () => {
     } finally {
       writeFileSync(E2E_FIXTURE, original);
     }
+    // Wait until the server has re-read the restored file, so later tests see the original data.
+    await expect(implemented).toHaveText(/Implemented\s*7$/, { timeout: 45_000 });
   });
 });

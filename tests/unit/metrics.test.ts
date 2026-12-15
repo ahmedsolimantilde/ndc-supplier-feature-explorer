@@ -51,6 +51,8 @@ describe("reconciliation against workbook numbers", () => {
     expect(computeForLabel("Average score", ds.features)).toBeNull();
     expect(computeForLabel("Suppliers", ds.features, 4)).toBe(4);
     expect(computeForLabel("Not implemented", ds.features)).toBe(15);
+    // A known NDC label with no matching rows is a real zero, not "cannot compute".
+    expect(computeForLabel("Unsupported", ds.features)).toBe(0);
   });
 
   it("detects suppliers missing from the overview and overview rows without a tab", () => {

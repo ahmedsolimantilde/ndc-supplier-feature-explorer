@@ -17,6 +17,7 @@ import { areaKey, SupplierTree, supplierKey, useTreeExpansion } from "@/componen
 import { CoverageRing, DistributionBar, NDC_COLOR, ndcSegments, supportSegments } from "@/components/status/status";
 import { Button, Card, CardHeader, DerivedTag, EmptyState, PageHeader, Segmented, Tip } from "@/components/ui/primitives";
 import { supplierHref } from "@/lib/runtime";
+import { cn } from "@/lib/utils";
 
 function Stat({ label, value, color, href }: { label: string; value: ReactNode; color?: string; href?: string }) {
   const inner = (
@@ -69,6 +70,7 @@ function SupplierContent({ model, id }: { model: Model; id: string }) {
     );
   }
   const s = model.summaryBySupplier.get(id)!;
+  const ndcKinds = (["implemented", "partial", "not_implemented", "unsupported", "unknown"] as const).filter((k) => k !== "unsupported" || s.ndc.unsupported > 0);
   const lists: Record<ListTab, { label: string; items: typeof all; derived?: boolean; empty: string }> = {
     gaps: {
       label: "Supported, not fully implemented",
@@ -124,8 +126,8 @@ function SupplierContent({ model, id }: { model: Model; id: string }) {
         <Card className="p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center gap-5">
             <CoverageRing value={s.coverage} size={92} stroke={9} label="Implemented" />
-            <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
-              {(["implemented", "partial", "not_implemented", "unknown"] as const).map((k) => (
+            <div className={cn("grid flex-1 grid-cols-2 gap-2", ndcKinds.length > 4 ? "sm:grid-cols-5" : "sm:grid-cols-4")}>
+              {ndcKinds.map((k) => (
                 <Stat key={k} label={NDC_LABEL[k]} value={s.ndc[k]} color={NDC_COLOR[k]} href={supplierHref(id, `ndc=${k}`)} />
               ))}
             </div>

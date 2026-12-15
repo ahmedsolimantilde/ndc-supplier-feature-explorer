@@ -25,12 +25,14 @@
   --c-implemented: #15a34a;
   --c-partial: #ea7a0c;
   --c-not-implemented: #dc2626;
+  --c-ndc-unsupported: #334155;
   --c-unknown: #8b93a7;
   --c-unspecified: #c3c8d6;
   --c-other: #64748b;
   --s-implemented: #e7f7ed;
   --s-partial: #fff1e2;
   --s-not-implemented: #fdeaea;
+  --s-ndc-unsupported: #e2e8f0;
   --s-unknown: #eef0f4;
   --s-unspecified: #f5f6f9;
   --s-other: #eef1f5;
@@ -55,6 +57,7 @@
   --t-implemented: #137535;
   --t-partial: #a84b07;
   --t-not-implemented: #b91c1c;
+  --t-ndc-unsupported: #334155;
   --t-supported: #1d4ed8;
   --t-inferred: #6d28d9;
   --t-unsupported: #be123c;
@@ -95,12 +98,14 @@
   --c-implemented: #34d06f;
   --c-partial: #fb9a3c;
   --c-not-implemented: #f45b5b;
+  --c-ndc-unsupported: #cbd5e1;
   --c-unknown: #8892ad;
   --c-unspecified: #4b5676;
   --c-other: #94a3b8;
   --s-implemented: #0f2e1d;
   --s-partial: #33210d;
   --s-not-implemented: #3a1416;
+  --s-ndc-unsupported: #1e293b;
   --s-unknown: #1c2440;
   --s-unspecified: #151c33;
   --s-other: #1c2440;
@@ -122,6 +127,7 @@
   --t-implemented: #34d06f;
   --t-partial: #fb9a3c;
   --t-not-implemented: #f45b5b;
+  --t-ndc-unsupported: #cbd5e1;
   --t-supported: #6b9cff;
   --t-inferred: #a78bfa;
   --t-unsupported: #fb7194;

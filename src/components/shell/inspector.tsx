@@ -46,6 +46,7 @@ export function observations(f: Feature): { tone: "warn" | "info"; text: string 
   const how = f.support.kind === "inferred" ? "Supplier support is inferred" : "Supplier supports this";
   if (pos && f.ndc.kind === "not_implemented") out.push({ tone: "warn", text: `${how}, but NDC has not implemented it.` });
   if (pos && f.ndc.kind === "partial") out.push({ tone: "warn", text: `${how}, but NDC has only partially implemented it.` });
+  if (pos && f.ndc.kind === "unsupported") out.push({ tone: "info", text: `${how}, but its NDC status is Unsupported.` });
   if (f.ndc.kind === "implemented" && (f.support.kind === "unknown" || f.support.kind === "unspecified"))
     out.push({ tone: "info", text: "NDC implements this while supplier support is not established in the workbook." });
   if (f.support.kind === "supported" && f.ndc.kind === "unknown") out.push({ tone: "info", text: "Supplier supports this; NDC implementation status is unknown." });

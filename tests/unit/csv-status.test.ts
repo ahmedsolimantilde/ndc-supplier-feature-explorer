@@ -48,6 +48,7 @@ describe("status classification", () => {
     expect(classifyNdc("Implemented")).toBe("implemented");
     expect(classifyNdc("Partial")).toBe("partial");
     expect(classifyNdc("Not implemented")).toBe("not_implemented");
+    expect(classifyNdc("Unsupported")).toBe("unsupported");
     expect(classifyNdc("Unknown")).toBe("unknown");
     expect(classifyReview("Gap")).toBe("gap");
     expect(classifyReview("Needs verification")).toBe("needs_verification");

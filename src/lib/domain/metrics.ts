@@ -1,5 +1,6 @@
 import type { Dataset, Feature, NdcKind, Stat, SupportKind, Supplier } from "./schema";
 import { isSupportPositive, NDC_ORDER, norm, SUPPORT_ORDER } from "./status";
+import { isFormulaError } from "./parse";
 
 export type Counts<K extends string> = Record<K, number>;
 
@@ -82,7 +83,7 @@ export function computeForLabel(label: string, features: Feature[], supplierCoun
   if (l === "checks" || l === "checks reviewed" || l === "features") return features.length;
   if (l === "supported gaps" || l === "supported gap") return features.filter((f) => norm(f.review.raw) === "gap").length;
   const ndcMatch = features.some((f) => norm(f.ndc.raw) === l);
-  const ndcLabels = ["implemented", "partial", "not implemented", "unknown"];
+  const ndcLabels = ["implemented", "partial", "not implemented", "unsupported", "unknown"];
   if (ndcMatch || ndcLabels.includes(l)) return features.filter((f) => norm(f.ndc.raw) === l).length;
   const reviewMatch = features.some((f) => norm(f.review.raw) === l) || l === "needs verification";
   if (reviewMatch) return features.filter((f) => norm(f.review.raw) === l).length;
@@ -103,6 +104,8 @@ export interface ReconRow {
 function reconStat(scope: string, sheet: string, stat: Stat, computed: number | null): ReconRow {
   let status: ReconRow["status"] = "not_reconciled";
   if (computed !== null && stat.numeric !== null) status = computed === stat.numeric ? "match" : "mismatch";
+  // A spreadsheet error (#REF!, …) where the app can compute a number is a real disagreement.
+  else if (computed !== null && isFormulaError(stat.value)) status = "mismatch";
   return {
     scope,
     label: stat.label,

@@ -11,9 +11,10 @@ database, and picks up edits automatically (default: every 60 seconds).
 It runs in two ways:
 
 - **Server mode** (Docker / Node): a Next.js server reads the sheet every 60 seconds.
-- **GitHub Pages mode**: a free, password-protected static site. A scheduled GitHub Action reads the
-  sheet about every 10 minutes and publishes it **encrypted**; the browser decrypts it with the site
-  password. See [GitHub Pages](#github-pages-password-protected-static-site).
+- **GitHub Pages mode**: a free, password-protected static site. A scheduled GitHub Action publishes
+  the sheet **encrypted**; the browser decrypts it with the site password and then re-reads the
+  link-shared sheet itself every 15 seconds while the page is open. See
+  [GitHub Pages](#github-pages-password-protected-static-site).
 
 - [Pages](#pages)
 - [Quick start](#quick-start)
@@ -232,9 +233,22 @@ on its own (that is safe because everything is read-only).
 4. builds the static app (`output: "export"`) and deploys it to Pages.
 
 In the browser, a password screen decrypts the snapshot with Web Crypto. The password stays in the
-tab (or in this browser if **Remember on this device** is ticked) until **Lock** is pressed. Open
-pages check `meta.json` every minute and reload the data when it changes. Supplier pages use
-`/supplier/?id=…`, so no supplier name appears in a public file path.
+tab (or in this browser if **Remember on this device** is ticked) until **Lock** is pressed. Supplier
+pages use `/supplier/?id=…`, so no supplier name appears in a public file path.
+
+**Live updates.** When the snapshot was made from the link-shared export, the unlocked page then
+reads the sheet directly from Google (the same read-only CSV export, no credentials; Google allows
+these requests from any origin) and swaps in the new data when the content changes:
+
+- one read covers every tab and takes a few seconds; the next starts 15 seconds after the last one
+  ends, so edits appear within about 20 seconds. Faster polling is not offered: every read is ~40
+  requests to Google, which throttles clients that poll aggressively.
+- reads pause while the tab is hidden, back off on errors (honouring `Retry-After`) and stop when the
+  site is locked. The snapshot is shown first and stays shown if live reads fail; data is marked
+  stale when no read has succeeded for 2 minutes.
+- the spreadsheet ID comes from the decrypted snapshot, so it never appears in a public file.
+- If the sheet is not link-shared (service-account setup), live reads are skipped and open pages
+  check `meta.json` every minute for a newer snapshot instead.
 
 Setup: repository **Settings → Pages → Source: GitHub Actions**, and these Actions secrets:
 
@@ -249,8 +263,9 @@ What to know about this mode:
 - **The password is the only protection.** The site, its code and the encrypted file are public, so
   anyone can download the file and guess passwords offline. Use a long random passphrase (for example
   five or more random words). There is one shared password and no per-user access or audit log.
-- Updates are not instant: GitHub may start scheduled runs late, and Pages caches files for a few
-  minutes. The UI shows the snapshot time and marks data older than an hour as stale.
+- Snapshots are not instant: GitHub may start scheduled runs hours late, and Pages caches files for
+  a few minutes. Without live reads the UI shows the snapshot time and marks data older than an hour
+  as stale.
 - GitHub Pages cannot send custom headers, so the CSP and other headers from server mode do not
   apply. Pages are `noindex` and `robots.txt` disallows crawling.
 - The repository's Actions logs are public. The export step prints no workbook content, names,

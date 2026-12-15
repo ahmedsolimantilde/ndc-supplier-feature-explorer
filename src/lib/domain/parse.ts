@@ -47,6 +47,11 @@ export function parseNumeric(value: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Spreadsheet error values (#REF!, #N/A, …) as they appear in formatted exports. */
+export function isFormulaError(value: string): boolean {
+  return /^#(REF!|N\/A|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|ERROR!|SPILL!|CALC!)$/i.test(value.trim());
+}
+
 /** Small, fast, deterministic string hash (cyrb53) used only for change detection. */
 export function hashString(str: string, seed = 0): string {
   let h1 = 0xdeadbeef ^ seed;
@@ -109,7 +114,8 @@ export function extractStats(rows: string[][], from: number, to: number, used: S
       if (!label || parseNumeric(label) !== null) continue;
       const value = cell(rows, r + 1, c);
       const numeric = parseNumeric(value);
-      if (numeric === null) continue;
+      // A broken formula (e.g. #REF! after a tab was deleted) still marks a statistic; it is reported, not dropped.
+      if (numeric === null && !isFormulaError(value)) continue;
       stats.push({ label, value, numeric, cell: cellRef(r + 1, c) });
       used.add(`${r}:${c}`);
       used.add(`${r + 1}:${c}`);
@@ -268,7 +274,7 @@ export function findOverviewHeader(rows: string[][], maxScan = 30): { row: numbe
     const others = row.filter((v, i) => i !== idx && v.trim() !== "").length;
     // A KPI label row also contains "Suppliers" – require the row below not to be purely numeric.
     const below = rows[r + 1] ?? [];
-    const belowNumeric = below.filter((v) => v.trim() !== "").every((v) => parseNumeric(v) !== null);
+    const belowNumeric = below.filter((v) => v.trim() !== "").every((v) => parseNumeric(v) !== null || isFormulaError(v));
     if (others >= 2 && !belowNumeric) return { row: r, supplierCol: idx };
   }
   return null;
@@ -400,6 +406,7 @@ export function buildDataset(raw: RawWorkbook, opts: BuildOptions): Dataset {
   }
 
   if (!overview) issues.push({ level: "warning", sheet: null, row: null, message: "No overview tab found; official totals cannot be reconciled." });
+  issues.push(...formulaErrorIssues(suppliers, overview));
 
   const content = JSON.stringify({ suppliers, features, overview, sheets: sheets.map((s) => [s.title, s.gid, s.kind]) });
   return {
@@ -415,4 +422,35 @@ export function buildDataset(raw: RawWorkbook, opts: BuildOptions): Dataset {
     overview,
     issues,
   };
+}
+
+const rowOfCell = (ref: string | null): number | null => {
+  const n = Number((ref ?? "").replace(/^[A-Z]+/i, ""));
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
+/** Warns about statistics and overview rows whose formulas return a spreadsheet error. */
+export function formulaErrorIssues(suppliers: Supplier[], overview: Overview | null): Issue[] {
+  const out: Issue[] = [];
+  const statIssue = (sheet: string, st: Stat): Issue => ({
+    level: "warning",
+    sheet,
+    row: rowOfCell(st.cell),
+    message: `Statistic "${st.label}"${st.cell ? ` (${st.cell})` : ""} shows the spreadsheet error ${st.value}; its formula may refer to a deleted tab or range.`,
+  });
+  for (const s of suppliers) for (const st of s.reportedStats) if (isFormulaError(st.value)) out.push(statIssue(s.sheetTitle, st));
+  if (overview) {
+    for (const st of overview.kpis) if (isFormulaError(st.value)) out.push(statIssue(overview.sheetTitle, st));
+    for (const row of overview.table.rows) {
+      const broken = Object.entries(row.values).filter(([, v]) => isFormulaError(v));
+      if (broken.length === 0) continue;
+      out.push({
+        level: "warning",
+        sheet: overview.sheetTitle,
+        row: row.row,
+        message: `Overview row "${row.supplier}" shows ${broken[0][1]} in ${broken.map(([k]) => k).join(", ")}; it may refer to a deleted tab.`,
+      });
+    }
+  }
+  return out;
 }

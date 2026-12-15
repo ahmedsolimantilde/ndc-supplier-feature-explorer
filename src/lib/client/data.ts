@@ -7,7 +7,8 @@ import { groupBySupplier, orderedAreas, summarize, uniqueFeatures, type FeatureR
 import { buildSearchIndex, type SearchIndex } from "@/lib/domain/search";
 import { WrongPasswordError } from "@/lib/crypto";
 import { STATIC_MODE } from "@/lib/runtime";
-import { fetchStaticDataset, fetchStaticStatus, LockedError } from "./static-data";
+import { currentStaticStatus, fetchStaticDataset, fetchStaticStatus, LockedError } from "./static-data";
+import { canReadLive, ensureLiveSync, readLiveNow, stopLiveSync } from "./live-sync";
 
 const STATUS_POLL_MS = 15_000;
 /** Static mode: the published snapshot changes at most every few minutes. */
@@ -70,23 +71,52 @@ export function useDataset() {
     retryDelay: (n) => Math.min(15_000, 1000 * 2 ** n),
   });
   const serverVersion = status.data?.version;
+  const serverAt = status.data?.lastSuccessAt;
   const localVersion = query.data?.version;
+  const localAt = query.data?.fetchedAt;
   useEffect(() => {
-    if (serverVersion && localVersion && serverVersion !== localVersion) {
-      void qc.invalidateQueries({ queryKey: ["dataset"] });
-    }
-  }, [serverVersion, localVersion, qc]);
+    if (!serverVersion || !localVersion || serverVersion === localVersion) return;
+    // Static mode: this browser's live reads can be newer than the published snapshot – never go back to an older copy.
+    if (STATIC_MODE && serverAt && localAt && Date.parse(serverAt) <= Date.parse(localAt)) return;
+    void qc.invalidateQueries({ queryKey: ["dataset"] });
+  }, [serverVersion, localVersion, serverAt, localAt, qc]);
   return query;
+}
+
+/**
+ * Static mode only (mounted once, behind the password gate): keeps the unlocked data live by reading
+ * the link-shared sheet from this browser. Stops when the site is locked.
+ */
+export function useLiveSync(ds: Dataset | undefined) {
+  const qc = useQueryClient();
+  const id = ds && canReadLive(ds) ? ds.spreadsheetId : null;
+  useEffect(() => {
+    if (!STATIC_MODE) return;
+    if (!id) {
+      stopLiveSync();
+      return;
+    }
+    ensureLiveSync(id, {
+      current: () => qc.getQueryData<Dataset>(["dataset"]),
+      onData: (next) => qc.setQueryData(["dataset"], next),
+      onStatus: () => {
+        const st = currentStaticStatus();
+        if (st) qc.setQueryData(["sync-status"], st);
+      },
+    });
+  }, [id, qc]);
+  useEffect(() => () => stopLiveSync(), []);
 }
 
 export function useRefresh() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (): Promise<SyncStatus & { throttled: boolean }> =>
-      STATIC_MODE
-        ? // No server to re-read the sheet: check for a newer published snapshot instead.
-          { ...(await fetchStaticStatus()), throttled: false }
-        : getJson<SyncStatus & { throttled: boolean }>("/api/sync", { method: "POST" }),
+    mutationFn: async (): Promise<SyncStatus & { throttled: boolean }> => {
+      if (!STATIC_MODE) return getJson<SyncStatus & { throttled: boolean }>("/api/sync", { method: "POST" });
+      // No server: read the sheet from this browser now (when possible), then report the merged status.
+      await readLiveNow();
+      return { ...(await fetchStaticStatus()), throttled: false };
+    },
     onSuccess: (status) => {
       qc.setQueryData(["sync-status"], status);
       // Static mode: useDataset reloads only when the published version differs.

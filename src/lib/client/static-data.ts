@@ -3,6 +3,7 @@
 import { decryptJson, type EncryptedPayload } from "@/lib/crypto";
 import { DatasetSchema, type Dataset, type SyncStatus } from "@/lib/domain/schema";
 import { BASE_PATH } from "@/lib/runtime";
+import { getLiveState, LIVE_INTERVAL_MS, LIVE_SOURCE, LIVE_STALE_AFTER_SECONDS, type LiveState } from "./live-sync";
 
 /** Public, non-sensitive snapshot metadata written next to the encrypted dataset. */
 export interface SnapshotMeta {
@@ -70,8 +71,11 @@ export async function fetchMeta(): Promise<SnapshotMeta> {
   // GitHub Pages caches files for ~10 minutes; the query string bypasses stale copies.
   const res = await fetch(`${dataUrl("meta.json")}?t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`The published snapshot is not available yet (HTTP ${res.status}).`);
-  return (await res.json()) as SnapshotMeta;
+  lastMeta = (await res.json()) as SnapshotMeta;
+  return lastMeta;
 }
+
+let lastMeta: SnapshotMeta | null = null;
 
 /** Maps snapshot metadata onto the same status shape the server mode uses. */
 export function statusFromMeta(meta: SnapshotMeta, now = Date.now()): SyncStatus {
@@ -96,11 +100,61 @@ export function statusFromMeta(meta: SnapshotMeta, now = Date.now()): SyncStatus
     lastError: null,
     consecutiveFailures: 0,
     serverTime: new Date(now).toISOString(),
+    channel: "snapshot",
+    snapshotAt: meta.fetchedAt,
   };
 }
 
+/**
+ * Status shown in static mode: the browser's own live reads when they are the newest copy,
+ * otherwise the published snapshot (marked as being checked while the first live read runs).
+ */
+export function combineStatus(meta: SnapshotMeta | null, live: LiveState, now = Date.now()): SyncStatus | null {
+  const liveAt = live.lastSuccessAt ? Date.parse(live.lastSuccessAt) : Number.NaN;
+  const snapAt = meta ? Date.parse(meta.fetchedAt) : Number.NaN;
+  if (Number.isFinite(liveAt) && !(snapAt > liveAt)) {
+    const intervalSeconds = Math.round(LIVE_INTERVAL_MS / 1000);
+    const stale = now - liveAt > LIVE_STALE_AFTER_SECONDS * 1000;
+    return {
+      state: stale ? (live.syncing ? "syncing" : "stale") : "up_to_date",
+      live: !stale && live.consecutiveFailures === 0,
+      stale,
+      hasData: true,
+      staleAfterSeconds: LIVE_STALE_AFTER_SECONDS,
+      version: live.version,
+      source: `${LIVE_SOURCE} (every ${intervalSeconds}s while this page is open)`,
+      intervalSeconds,
+      lastSuccessAt: live.lastSuccessAt,
+      lastAttemptAt: live.lastAttemptAt,
+      lastChangeAt: live.lastChangeAt,
+      nextSyncAt: live.nextAt,
+      lastError: live.lastError,
+      consecutiveFailures: live.consecutiveFailures,
+      serverTime: new Date(now).toISOString(),
+      channel: "browser",
+      snapshotAt: meta?.fetchedAt ?? null,
+    };
+  }
+  if (!meta) return null;
+  const snapshot = statusFromMeta(meta, now);
+  const firstRead = live.active && live.syncing && !live.lastSuccessAt;
+  return {
+    ...snapshot,
+    state: firstRead && snapshot.stale ? "syncing" : snapshot.state,
+    lastAttemptAt: live.lastAttemptAt ?? snapshot.lastAttemptAt,
+    lastError: live.lastError,
+    consecutiveFailures: live.consecutiveFailures,
+  };
+}
+
+/** Current static-mode status without a network request (null until the snapshot metadata is known). */
+export function currentStaticStatus(): SyncStatus | null {
+  return combineStatus(lastMeta, getLiveState());
+}
+
 export async function fetchStaticStatus(): Promise<SyncStatus> {
-  return statusFromMeta(await fetchMeta());
+  const meta = await fetchMeta();
+  return combineStatus(meta, getLiveState()) ?? statusFromMeta(meta);
 }
 
 export async function loadSnapshot(password: string, version: string): Promise<Dataset> {

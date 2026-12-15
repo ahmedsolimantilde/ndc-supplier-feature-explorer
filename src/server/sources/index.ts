@@ -3,13 +3,13 @@ import path from "node:path";
 import { RawWorkbookSchema, type RawWorkbook } from "@/lib/domain/schema";
 import type { ServerConfig } from "../config";
 import { fetchApiWorkbook } from "./api";
-import { fetchPublicWorkbook } from "./public";
+import { fetchPublicWorkbook, PUBLIC_SOURCE_LABEL } from "./public";
 
 export type WorkbookSource = () => Promise<RawWorkbook>;
 
 export function describeSource(cfg: ServerConfig): string {
   if (cfg.source === "api") return cfg.serviceAccount ? "Google Sheets API v4 (service account)" : "Google Sheets API v4 (API key)";
-  if (cfg.source === "public") return "Google Sheets link-shared export";
+  if (cfg.source === "public") return PUBLIC_SOURCE_LABEL;
   return `Fixture file (${cfg.fixturePath})`;
 }
 

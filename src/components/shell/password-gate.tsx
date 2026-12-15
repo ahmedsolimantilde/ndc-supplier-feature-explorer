@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, LogOut, Network } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { WrongPasswordError } from "@/lib/crypto";
-import { useDataset } from "@/lib/client/data";
+import { useDataset, useLiveSync } from "@/lib/client/data";
 import { fetchMeta, forgetPassword, LockedError, loadSnapshot, storePassword } from "@/lib/client/static-data";
 import { STATIC_MODE } from "@/lib/runtime";
 import { COPYRIGHT_NOTICE } from "@/lib/brand";
@@ -21,6 +21,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
 
 function StaticGate({ children }: { children: ReactNode }) {
   const query = useDataset();
+  useLiveSync(query.data);
   const err = query.error;
   if (!query.data && (err instanceof LockedError || err instanceof WrongPasswordError)) {
     return <LockScreen savedPasswordRejected={err instanceof WrongPasswordError} />;

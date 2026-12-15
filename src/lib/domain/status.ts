@@ -22,6 +22,8 @@ const NDC_MAP: Record<string, NdcKind> = {
   partial: "partial",
   "partially implemented": "partial",
   "not implemented": "not_implemented",
+  unsupported: "unsupported",
+  "not supported": "unsupported",
   unknown: "unknown",
 };
 
@@ -53,7 +55,7 @@ export function classifyReview(raw: string): ReviewKind {
 }
 
 export const SUPPORT_ORDER: SupportKind[] = ["supported", "inferred", "unsupported", "unknown", "unspecified", "other"];
-export const NDC_ORDER: NdcKind[] = ["implemented", "partial", "not_implemented", "unknown", "unspecified", "other"];
+export const NDC_ORDER: NdcKind[] = ["implemented", "partial", "not_implemented", "unsupported", "unknown", "unspecified", "other"];
 
 export const SUPPORT_LABEL: Record<SupportKind, string> = {
   supported: "Supported",
@@ -68,6 +70,7 @@ export const NDC_LABEL: Record<NdcKind, string> = {
   implemented: "Implemented",
   partial: "Partial",
   not_implemented: "Not implemented",
+  unsupported: "Unsupported",
   unknown: "Unknown",
   unspecified: "Not specified",
   other: "Other",

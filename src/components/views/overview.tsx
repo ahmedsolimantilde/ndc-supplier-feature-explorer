@@ -10,7 +10,7 @@ import { DataGate } from "@/components/shell/data-gate";
 import { AreaCoverage, CoverageHeatmap, GapsBySupplier, NdcDonut, SupplierStackedBars, SupportedVsImplemented } from "@/components/charts/charts";
 import { DistributionBar, NDC_COLOR, supportSegments } from "@/components/status/status";
 import { Card, CardHeader, DerivedTag, OfficialTag, PageHeader, Tip } from "@/components/ui/primitives";
-import { formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 
 function Kpi({ label, value, hint, tag, accent, href, footer }: { label: string; value: ReactNode; hint?: ReactNode; tag?: ReactNode; accent?: string; href?: string; footer?: ReactNode }) {
   const body = (
@@ -46,6 +46,8 @@ function ReconMark({ ok, computed }: { ok: boolean | null; computed: number | nu
 function OverviewContent({ model }: { model: Model }) {
   const { summary: s, ds } = model;
   const ov = ds.overview;
+  /** Unsupported is a newer NDC status: shown only when the workbook uses it. */
+  const ndcKpis = (["implemented", "partial", "not_implemented", "unsupported", "unknown"] as const).filter((k) => k !== "unsupported" || s.ndc.unsupported > 0);
   const kpiHref = (label: string) => {
     const l = label.toLowerCase();
     if (l.includes("supplier")) return "/explorer";
@@ -102,8 +104,11 @@ function OverviewContent({ model }: { model: Model }) {
       </section>
 
       {/* Status breakdown KPIs */}
-      <section aria-label="Status breakdown" className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
-        {(["implemented", "partial", "not_implemented", "unknown"] as const).map((k) => (
+      <section
+        aria-label="Status breakdown"
+        className={cn("grid grid-cols-2 gap-3 md:grid-cols-4", ndcKpis.length > 4 ? "2xl:grid-cols-9" : "2xl:grid-cols-8")}
+      >
+        {ndcKpis.map((k) => (
           <Kpi
             key={k}
             label={NDC_LABEL[k]}
@@ -114,7 +119,7 @@ function OverviewContent({ model }: { model: Model }) {
           />
         ))}
         <Kpi label="Supplier-supported" value={formatNumber(s.support.supported + s.support.inferred)} accent="var(--c-supported)" hint={`${s.support.supported} confirmed · ${s.support.inferred} inferred`} href="/explorer?support=supported|inferred" />
-        <Kpi label="Unsupported" value={formatNumber(s.support.unsupported)} accent="var(--c-unsupported)" hint={`${s.support.unknown} unknown`} href="/explorer?support=unsupported" />
+        <Kpi label="Supplier-unsupported" value={formatNumber(s.support.unsupported)} accent="var(--c-unsupported)" hint={`${s.support.unknown} unknown`} href="/explorer?support=unsupported" />
         <Kpi
           label="Supported, not fully implemented"
           value={formatNumber(s.supportedNotFull)}

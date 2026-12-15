@@ -40,9 +40,11 @@ export function SyncIndicator({ compact = false }: { compact?: boolean }) {
       <div>Last successful sync: {formatRelative(data.lastSuccessAt, now)}</div>
       <div>Source: {data.source}</div>
       <div>
-        {STATIC_MODE
-          ? `Snapshot published about every ${Math.round(data.intervalSeconds / 60)} min; checked every minute`
-          : `Auto-refresh every ${data.intervalSeconds}s`}
+        {data.channel === "browser"
+          ? `Re-read from the sheet every ${data.intervalSeconds}s while this page is open`
+          : STATIC_MODE
+            ? `Snapshot published about every ${Math.round(data.intervalSeconds / 60)} min; checked every minute`
+            : `Auto-refresh every ${data.intervalSeconds}s`}
       </div>
       {data.lastError && <div className="text-red-300">Error: {data.lastError}</div>}
     </div>
@@ -73,10 +75,11 @@ export function RefreshButton() {
   const refresh = useRefresh();
   const status = useSyncStatus();
   const busy = refresh.isPending || status.data?.state === "syncing";
+  const liveStatic = STATIC_MODE && status.data?.channel === "browser";
   return (
     <Tip
       content={
-        STATIC_MODE
+        STATIC_MODE && !liveStatic
           ? "Check for a newer published snapshot"
           : refresh.data?.throttled
             ? "Refreshed moments ago – try again in a few seconds"
@@ -89,7 +92,7 @@ export function RefreshButton() {
         variant="outline"
         onClick={() => refresh.mutate()}
         disabled={refresh.isPending}
-        aria-label={STATIC_MODE ? "Check for a newer snapshot" : "Refresh data from Google Sheets"}
+        aria-label={STATIC_MODE && !liveStatic ? "Check for a newer snapshot" : "Refresh data from Google Sheets"}
       >
         <RefreshCw className={cn("size-4", busy && "animate-spin")} />
       </Button>
@@ -103,6 +106,20 @@ export function FreshnessBanner() {
   const now = useNow();
   if (!data || !data.hasData) return null;
   if (data.state !== "failed" && !data.stale) return null;
+  if (data.state === "syncing") {
+    // Static mode right after unlocking: the snapshot is shown while the first live read runs.
+    return (
+      <div role="status" className="border-b border-border bg-surface-2 px-4 py-2 text-sm text-text sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1600px] items-start gap-2">
+          <RefreshCw className="mt-0.5 size-4 shrink-0 animate-spin text-primary" aria-hidden />
+          <p>
+            <strong>Reading the latest data from the sheet…</strong> Until it finishes, the data shown is from{" "}
+            <span title={formatDateTime(data.lastSuccessAt)}>{formatRelative(data.lastSuccessAt, now)}</span>.
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div role="status" className="border-b border-border bg-[var(--s-partial)] px-4 py-2 text-sm text-text sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-[1600px] items-start gap-2">

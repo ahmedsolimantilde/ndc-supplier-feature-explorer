@@ -58,6 +58,7 @@ function ExplorerContent({ model }: { model: Model }) {
                 { label: "Implemented", color: NDC_COLOR.implemented },
                 { label: "Partial", color: NDC_COLOR.partial },
                 { label: "Not implemented", color: NDC_COLOR.not_implemented },
+                { label: "Unsupported", color: NDC_COLOR.unsupported },
                 { label: "Unknown", color: NDC_COLOR.unknown },
               ]}
             />

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDataset, findFeatureHeader, findOverviewHeader, parseNumeric, slugify } from "@/lib/domain/parse";
+import { buildDataset, findFeatureHeader, findOverviewHeader, isFormulaError, parseNumeric, slugify } from "@/lib/domain/parse";
+import { reconcile } from "@/lib/domain/metrics";
 import { DatasetSchema, type RawSheet, type RawWorkbook } from "@/lib/domain/schema";
 import { makeFixtureWorkbook } from "../fixtures/workbook";
 
@@ -164,5 +165,50 @@ describe("buildDataset edge cases", () => {
   it("does not mistake a KPI label row for the overview table header", () => {
     const rows = [["Suppliers", "Checks", "Implemented"], ["3", "30", "10"], [], ["Supplier", "Checks", "Implemented"], ["A", "10", "5"]];
     expect(findOverviewHeader(rows)).toEqual({ row: 3, supplierCol: 0 });
+  });
+
+  it("recognises the Unsupported NDC status without an 'unrecognised' note", () => {
+    const ds = build(workbook({ title: "Sup", rows: [["Implemented", "Unsupported"], ["0", "1"], ["Area", "Feature", "NDC status"], ["A", "F", "Unsupported"]] }));
+    expect(ds.features[0].ndc).toEqual({ raw: "Unsupported", kind: "unsupported" });
+    expect(ds.issues.filter((i) => /Unrecognised/.test(i.message))).toEqual([]);
+    expect(reconcile(ds).map((r) => [r.label, r.status])).toEqual([
+      ["Implemented", "match"],
+      ["Unsupported", "match"],
+    ]);
+  });
+
+  it("keeps KPI rows with spreadsheet errors as KPIs and reports the broken formulas", () => {
+    expect(isFormulaError("#REF!")).toBe(true);
+    expect(isFormulaError(" #N/A ")).toBe(true);
+    expect(isFormulaError("#hashtag")).toBe(false);
+    const ds = build(
+      workbook(
+        {
+          title: "Overview",
+          rows: [
+            ["Suppliers", "Implemented"],
+            ["2", "#REF!"],
+            [],
+            ["Supplier", "Implemented", "Partial"],
+            ["Sup", "1", "0"],
+            ["Gone", "#REF!", "#REF!"],
+          ],
+        },
+        { title: "Sup", rows: [["Area", "Feature", "NDC status"], ["A", "F", "Implemented"]] },
+      ),
+    );
+    expect(ds.overview?.kpis.map((k) => [k.label, k.value, k.numeric])).toEqual([
+      ["Suppliers", "2", 2],
+      ["Implemented", "#REF!", null],
+    ]);
+    expect(ds.overview?.table.rows.map((r) => r.supplier)).toEqual(["Sup", "Gone"]);
+    const warnings = ds.issues.filter((i) => i.level === "warning").map((i) => i.message);
+    expect(warnings).toContainEqual(expect.stringMatching(/Statistic "Implemented" \(B2\) shows the spreadsheet error #REF!/));
+    expect(warnings).toContainEqual(expect.stringMatching(/Overview row "Gone" shows #REF! in Implemented, Partial/));
+    const totals = reconcile(ds).filter((r) => r.scope === "Workbook totals");
+    expect(totals.map((r) => [r.label, r.status])).toEqual([
+      ["Suppliers", "mismatch"],
+      ["Implemented", "mismatch"],
+    ]);
   });
 });

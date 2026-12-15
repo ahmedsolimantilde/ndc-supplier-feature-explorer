@@ -451,7 +451,7 @@ function GraphCanvas({ model }: { model: Model }) {
         <Panel position="top-right" className="!m-3 !mt-20 sm:!mt-3">
           <div className="space-y-1.5 rounded-2xl border border-border bg-surface/95 p-3 shadow-pop backdrop-blur">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-subtle">NDC status (left border)</div>
-            <Legend items={(["implemented", "partial", "not_implemented", "unknown"] as const).map((k) => ({ label: NDC_LABEL[k], color: NDC_COLOR[k] }))} />
+            <Legend items={(["implemented", "partial", "not_implemented", "unsupported", "unknown"] as const).map((k) => ({ label: NDC_LABEL[k], color: NDC_COLOR[k] }))} />
             <div className="pt-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">Supplier support (dot)</div>
             <Legend items={(["supported", "inferred", "unsupported", "unknown"] as const).map((k) => ({ label: SUPPORT_LABEL[k], color: SUPPORT_COLOR[k] }))} />
             <div className="pt-1 text-[11px] text-muted">Click a supplier or category to expand · click a feature for details</div>
